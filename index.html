@@ -871,7 +871,7 @@
     <div id="stationShortcutTip" style="margin:8px 12px 0;padding:8px 11px;border-radius:8px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.35);font-size:0.78rem;line-height:1.45;color:var(--text);"></div>
     <div class="map-footer-note">
       <span id="mapCoordNote"></span>
-      <span>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;">OpenStreetMap</a> · <a href="https://carto.com/attributions" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;">CARTO</a></span>
+      <span>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;">OpenStreetMap</a> contributors</span>
     </div>
   </div>
 
@@ -2446,10 +2446,9 @@
     if (typeof L === 'undefined') return null;
     if (boardingMap) return boardingMap;
     boardingMap = L.map('boardingMap', { zoomControl: true }).setView([36.93595, 138.8100], 17);
-    boardingLayerStreet = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-      attribution: '© OpenStreetMap · CARTO',
-      subdomains: 'abcd',
-      maxZoom: 20
+    boardingLayerStreet = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap contributors',
+      maxZoom: 19
     }).addTo(boardingMap);
     boardingLayerSat = L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg', {
       attribution: '地理院タイル',
