@@ -868,9 +868,10 @@
       </div>
     </div>
     <div id="boardingMap"></div>
+    <div id="stationShortcutTip" style="margin:8px 12px 0;padding:8px 11px;border-radius:8px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.35);font-size:0.78rem;line-height:1.45;color:var(--text);"></div>
     <div class="map-footer-note">
       <span id="mapCoordNote"></span>
-      <span>© <a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;">GSI Japan</a></span>
+      <span>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;">OpenStreetMap</a> · <a href="https://carto.com/attributions" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;">CARTO</a></span>
     </div>
   </div>
 
@@ -992,6 +993,7 @@
       locateMe: { en: '📍 Where am I?', jp: '📍 現在地', zh_tr: '📍 我的位置', zh_si: '📍 我的位置', ko: '📍 내 위치' },
       recenter: { en: '🎯 Re-center', jp: '🎯 中心へ', zh_tr: '🎯 重新置中', zh_si: '🎯 重新居中', ko: '🎯 중심 이동' },
       walkHere: { en: '📍 Walk Here (Google Maps) ↗', jp: '📍 ここへの徒歩ルート ↗', zh_tr: '📍 步行導航 (Google 地圖) ↗', zh_si: '📍 步行导航 (Google 地图) ↗', ko: '📍 도보 길찾기 (Google 지도) ↗' },
+      stationShortcutNote: { en: '🚶 <strong>Shortcut (West ↔ East Exit):</strong> Walk straight <em>through</em> the station concourse (2nd floor, ~2 min). Google Maps routes around the outside (~12 min / 800m).', jp: '🚶 <strong>西口 ⇔ 東口の近道：</strong>駅構内の<strong>自由通路（2階）</strong>を通り抜けると徒歩約2分です（Googleマップは外回り約12分・800mで案内される場合があります）。', zh_tr: '🚶 <strong>西口 ⇔ 東口捷徑：</strong>請直接從<strong>站內自由通路（2樓）</strong>穿越，步行約2分鐘（Google地圖可能會導航繞行站外約12分鐘／800公尺）。', zh_si: '🚶 <strong>西口 ⇔ 东口捷径：</strong>请直接从<strong>站内自由通道（2楼）</strong>穿行，步行约2分钟（Google地图可能会导航绕行站外约12分钟／800米）。', ko: '🚶 <strong>서쪽 ⇔ 동쪽 출구 지름길:</strong> 역 내부 <strong>자유통로(2층)</strong>를 통과하면 도보 약 2분입니다(Google 지도는 바깥으로 약 12분/800m 우회 경로로 안내할 수 있습니다).' },
       youAreHere: { en: 'You are here', jp: '現在地', zh_tr: '您的位置', zh_si: '您的位置', ko: '현재 위치' },
       gpsUnsupported: { en: 'Geolocation is not supported in this browser.', jp: 'このブラウザは位置情報に対応していません。', zh_tr: '此瀏覽器不支援定位功能。', zh_si: '此浏览器不支持定位功能。', ko: '이 브라우저에서는 위치 정보를 지원하지 않습니다.' },
       gpsDenied: { en: 'Location permission denied or unavailable.', jp: '位置情報の取得が許可されていないか、利用できません。', zh_tr: '無法取得定位權限或目前無法使用。', zh_si: '无法获取定位权限或当前不可用。', ko: '위치 권한이 거부되었거나 사용할 수 없습니다.' },
@@ -1006,6 +1008,10 @@
       seasonEnded: { en: 'Season Ended ({d})', jp: '今季運行終了（〜{d}）', zh_tr: '本季已結束（至 {d}）', zh_si: '本季已结束（至 {d}）', ko: '시즌 종료 (~{d})' },
       stopsAt: { en: 'Stops / Resorts:', jp: '主な停車スキー場・停留所:', zh_tr: '停靠雪場 / 站點:', zh_si: '停靠雪场 / 站点:', ko: '정차 스키장 / 정류장:' },
       loading: { en: 'Loading timetables...', jp: '時刻表を読み込み中...', zh_tr: '正在載入時刻表...', zh_si: '正在加载时刻表...', ko: '시간표를 불러오는 중...' },
+      winterOffSeason: { en: '❄️ Winter shuttles are currently off-season (mid-Dec – late Mar).', jp: '❄️ 冬季シャトルバスは現在オフシーズンです（12月中旬〜3月下旬運行）。', zh_tr: '❄️ 冬季接駁車目前為非營運期間（約12月中旬～3月下旬運行）。', zh_si: '❄️ 冬季接驳车目前为非运营期间（约12月中旬～3月下旬运营）。', ko: '❄️ 겨울 셔틀버스는 현재 비시즌입니다 (12월 중순~3월 하순 운행).' },
+      publicOffSeason: { en: '🚍 No active routes are currently scheduled under Public Transit.', jp: '🚍 現在、一般路線バスの有効な路線はありません。', zh_tr: '🚍 目前一般路線公車尚無啟用中的路線。', zh_si: '🚍 目前一般路线公交暂无启用中的路线。', ko: '🚍 현재 일반 노선버스에 활성화된 노선이 없습니다.' },
+      switchToPublic: { en: '🚍 View Public Transit', jp: '🚍 一般路線バスを見る', zh_tr: '🚍 查看一般路線公車', zh_si: '🚍 查看一般路线公交', ko: '🚍 일반 노선버스 보기' },
+      switchToWinter: { en: '❄️ View Winter Shuttles', jp: '❄️ 冬季シャトルを見る', zh_tr: '❄️ 查看冬季接駁車', zh_si: '🚍 查看冬季接驳车', ko: '❄️ 겨울 셔틀 보기' },
       noDepartures: { en: 'No departures found for this selection.', jp: '該当する運行便がありません。', zh_tr: '沒有找到符合條件的班次。', zh_si: '没有找到符合条件的班次。', ko: '해당 조건의 운행 정보가 없습니다.' },
       searchPlaceholder: {
         en: '🔍 Search stop or route (e.g. Iwappara, 清津峡, GALA)...',
@@ -1885,6 +1891,36 @@
       routeSelect.appendChild(opt);
     });
 
+    if (uniqueRoutes.length === 0) {
+      ['dirSelect', 'daySelect', 'stopSelect', 'destSelect'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = '';
+      });
+      const bannerEl = document.getElementById('routeMetaContainer');
+      if (bannerEl) bannerEl.innerHTML = '';
+      const heroEl = document.getElementById('nextBusHeroContainer');
+      if (heroEl) heroEl.innerHTML = '';
+      const mapSec = document.getElementById('boardingMapSection');
+      if (mapSec) mapSec.style.display = 'none';
+      const schedEl = document.getElementById('scheduleContainer');
+      if (schedEl) {
+        const msg = currentMode === 'winter'
+          ? (I18N.ui.winterOffSeason[currentLang] || I18N.ui.winterOffSeason.en)
+          : (I18N.ui.publicOffSeason[currentLang] || I18N.ui.publicOffSeason.en);
+        const btnText = currentMode === 'winter'
+          ? (I18N.ui.switchToPublic[currentLang] || I18N.ui.switchToPublic.en)
+          : (I18N.ui.switchToWinter[currentLang] || I18N.ui.switchToWinter.en);
+        const targetMode = currentMode === 'winter' ? 'public' : 'winter';
+        schedEl.innerHTML = `
+          <div class="notice" style="padding:20px;">
+            <div style="margin-bottom:12px;">${msg}</div>
+            <button type="button" class="resort-pill active" onclick="switchMode('${targetMode}')">${btnText}</button>
+          </div>
+        `;
+      }
+      return;
+    }
+
     if (prevRoute && uniqueRoutes.includes(prevRoute)) {
       routeSelect.value = prevRoute;
     }
@@ -2410,9 +2446,10 @@
     if (typeof L === 'undefined') return null;
     if (boardingMap) return boardingMap;
     boardingMap = L.map('boardingMap', { zoomControl: true }).setView([36.93595, 138.8100], 17);
-    boardingLayerStreet = L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png', {
-      attribution: '地理院タイル',
-      maxZoom: 18
+    boardingLayerStreet = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+      attribution: '© OpenStreetMap · CARTO',
+      subdomains: 'abcd',
+      maxZoom: 20
     }).addTo(boardingMap);
     boardingLayerSat = L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg', {
       attribution: '地理院タイル',
@@ -2482,6 +2519,8 @@
     const bL = document.getElementById('btnMapLocate');
     const bR = document.getElementById('btnMapRecenter');
     if (t) t.textContent = I18N.ui.mapTitle[currentLang] || I18N.ui.mapTitle.en;
+    const scTip = document.getElementById('stationShortcutTip');
+    if (scTip) scTip.innerHTML = I18N.ui.stationShortcutNote[currentLang] || I18N.ui.stationShortcutNote.en;
     if (bS) bS.textContent = I18N.ui.mapStreet[currentLang] || I18N.ui.mapStreet.en;
     if (bSat) bSat.textContent = I18N.ui.mapSatellite[currentLang] || I18N.ui.mapSatellite.en;
     if (bL) bL.textContent = I18N.ui.locateMe[currentLang] || I18N.ui.locateMe.en;
