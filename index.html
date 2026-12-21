@@ -1,19 +1,14 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <script>
-    // Developer console (eruda) loads only when the URL has ?debug=1
-    if (/[?&]debug=1/.test(location.search)) {
-      document.write('<script src="https://cdn.jsdelivr.net/npm/eruda@3.4.1"><\/script><script>eruda.init();<\/script>');
-    }
-  </script>
-  
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Yuzawa Transit Directory</title>
-  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+  <title>Yuzawa &amp; Minamiuonuma Ski Resort Status &amp; Cameras</title>
+  <meta name="description" content="Official status links, live cameras, and mid-mountain weather estimates for 18 ski resorts in Yuzawa Town and Minamiuonuma, Niigata.">
+  <meta property="og:title" content="Yuzawa &amp; Minamiuonuma Ski Resort Status &amp; Cameras">
+  <meta property="og:description" content="Direct official status links and live cameras for 18 resorts across Yuzawa Town and Minamiuonuma (EN / JP / 繁 / 简 / 한국어).">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎿</text></svg>">
   <style>
     :root {
       --bg: #0f172a;
@@ -22,763 +17,327 @@
       --text: #f8fafc;
       --text-muted: #94a3b8;
       --accent: #38bdf8;
-      --accent-hover: #0284c7;
-      --fare-badge: #059669;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --indigo: #818cf8;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      background: var(--bg);
       color: var(--text);
       padding: 16px;
       line-height: 1.5;
     }
-    .container { max-width: 680px; margin: 0 auto; position: relative; }
-    header { margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
-    h1 { font-size: 1.25rem; font-weight: 700; color: var(--accent); }
-    select, button, input {
-      background: var(--card-bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 8px 12px;
-      border-radius: 8px;
-      font-size: 0.95rem;
-      outline: none;
-    }
-    select:focus, input:focus { border-color: var(--accent); }
-
-    /* Universal Search Bar */
-    .search-wrapper { position: relative; margin-bottom: 14px; }
-    .search-input-box {
-      width: 100%;
-      padding: 10px 36px 10px 14px;
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      color: var(--text);
-      font-size: 0.95rem;
-    }
-    .clear-search-btn {
-      position: absolute;
-      right: 10px;
-      top: 50%;
-      transform: translateY(-50%);
-      background: none;
-      border: none;
-      color: var(--text-muted);
-      cursor: pointer;
-      font-size: 1rem;
-      display: none;
-      padding: 4px;
-    }
-    .search-dropdown {
-      position: absolute;
-      top: 105%;
-      left: 0;
-      right: 0;
-      background: #1e293b;
-      border: 1px solid var(--accent);
-      border-radius: 10px;
-      max-height: 280px;
-      overflow-y: auto;
-      z-index: 100;
-      box-shadow: 0 10px 25px -5px rgba(0,0,0,0.5);
-      display: none;
-    }
-    .search-item {
-      padding: 10px 14px;
-      border-bottom: 1px solid var(--border);
-      cursor: pointer;
+    .container { max-width: 780px; margin: 0 auto; }
+    header {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
     }
-    .search-item:last-child { border-bottom: none; }
-    .search-item:hover { background: #334155; }
-    .search-item-main { font-weight: 600; font-size: 0.95rem; }
-    .search-item-sub { font-size: 0.75rem; color: var(--text-muted); }
-    .search-badge {
-      font-size: 0.7rem;
-      padding: 2px 6px;
-      border-radius: 4px;
-      background: #334155;
-      color: var(--accent);
-      margin-left: 8px;
+    h1 { font-size: 1.2rem; font-weight: 700; color: var(--accent); line-height: 1.3; }
+    select {
+      background: var(--card-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 0.9rem;
       flex-shrink: 0;
     }
-    
-    /* Mode Toggle */
-    .mode-toggle {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
+    .nav-row {
+      display: flex;
       gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .nav-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 8px;
       background: var(--card-bg);
-      padding: 4px;
-      border-radius: 10px;
       border: 1px solid var(--border);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .nav-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .nav-chip.primary {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #7dd3fc;
+    }
+    .nav-chip.primary:hover {
+      background: rgba(56, 189, 248, 0.24);
+      color: #bae6fd;
+    }
+    .notice-bar {
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.8rem;
+      color: #cbd5e1;
       margin-bottom: 14px;
     }
-    .mode-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-weight: 600;
-      padding: 10px;
-      border-radius: 8px;
-      cursor: pointer;
-      text-align: center;
-      transition: background 0.2s, color 0.2s;
+    .notice-bar strong { color: #f8fafc; }
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
     }
-    .mode-btn.active {
+    .filter-bar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .filter-btn {
+      background: var(--card-bg);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .filter-btn.active {
       background: var(--accent);
       color: #0f172a;
+      border-color: var(--accent);
     }
-
-    /* Filter Controls */
-    .controls { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-bottom: 16px; }
-    .control-group { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-    .control-group select { width: 100%; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    label { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 600; }
-
-    /* Dual Hero Cards: Next Bus + Where to Board */
-    .hero-grid {
+    .wx-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+    .wx-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      display: inline-block;
+    }
+    .wx-dot.live { background: var(--green); }
+    .wx-dot.err { background: var(--amber); }
+    .wx-refresh {
+      background: var(--card-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+    .wx-refresh:hover { border-color: var(--accent); color: var(--accent); }
+    .grid {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 10px;
-      margin-bottom: 14px;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 12px;
     }
-    @media (max-width: 520px) {
-      .hero-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-    .hero-card {
-      background: linear-gradient(145deg, rgba(56, 189, 248, 0.14) 0%, rgba(30, 41, 59, 0.96) 100%);
-      border: 1.5px solid rgba(56, 189, 248, 0.55);
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
       border-radius: 12px;
       padding: 14px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 8px;
-      box-shadow: 0 8px 18px -6px rgba(15, 23, 42, 0.6);
+      gap: 10px;
     }
-    .hero-card.where-card {
-      background: linear-gradient(145deg, rgba(16, 185, 129, 0.12) 0%, rgba(30, 41, 59, 0.96) 100%);
-      border-color: rgba(52, 211, 153, 0.45);
-    }
-    .hero-card-header {
+    .card-top {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
       gap: 8px;
     }
-    .hero-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      background: var(--accent);
-      color: #0f172a;
-      font-size: 0.72rem;
-      font-weight: 800;
-      padding: 3px 9px;
-      border-radius: 999px;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-    }
-    .hero-pill.where-pill {
-      background: #34d399;
-      color: #064e3b;
-    }
-    .hero-countdown {
-      font-size: 0.82rem;
+    .resort-name {
+      font-size: 1rem;
       font-weight: 700;
-      color: #7dd3fc;
-      white-space: nowrap;
+      color: var(--text);
+      line-height: 1.25;
     }
-    .hero-time-block {
-      display: flex;
-      align-items: baseline;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .hero-big-time {
-      font-size: 1.85rem;
-      font-weight: 800;
-      color: #ffffff;
-      line-height: 1.05;
-      letter-spacing: -0.02em;
-    }
-    .hero-arr-time {
-      font-size: 0.95rem;
-      font-weight: 600;
-      color: #cbd5e1;
-    }
-    .hero-subline {
-      font-size: 0.8rem;
-      color: #cbd5e1;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-    }
-    .hero-stop-main {
-      font-size: 1.02rem;
-      font-weight: 700;
-      color: #f8fafc;
-      line-height: 1.3;
-    }
-    .hero-stop-jp {
-      font-size: 0.8rem;
+    .resort-jp {
+      font-size: 0.76rem;
       color: var(--text-muted);
-    }
-    .hero-bay-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
       margin-top: 2px;
     }
-    .hero-bay-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 0.82rem;
+    .area-pill {
+      font-size: 0.68rem;
       font-weight: 700;
-      color: #34d399;
-      background: rgba(16, 185, 129, 0.16);
-      border: 1px solid rgba(52, 211, 153, 0.45);
-      padding: 4px 10px;
-      border-radius: 8px;
-    }
-    .hero-map-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      width: 100%;
-      background: #10b981;
-      color: #052e16;
-      border: none;
-      padding: 10px 14px;
-      border-radius: 9px;
-      font-size: 0.88rem;
-      font-weight: 800;
-      text-decoration: none;
-      margin-top: 6px;
-      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
-      transition: transform 0.12s ease, background 0.15s ease;
-    }
-    .hero-map-btn:hover, .hero-map-btn:active {
-      background: #34d399;
-      transform: translateY(-1px);
-    }
-    .hero-following {
-      margin-top: 4px;
-      padding-top: 8px;
-      border-top: 1px solid rgba(56, 189, 248, 0.22);
-      font-size: 0.76rem;
-      color: var(--text-muted);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-    }
-    .hero-next-chip {
-      background: rgba(56, 189, 248, 0.14);
-      color: #e0f2fe;
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      padding: 1px 7px;
-      border-radius: 6px;
-      font-weight: 700;
-      font-size: 0.75rem;
-    }
-
-    /* Timetable Cards (Compact & Uniform) */
-    .card {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 12px;
-      min-height: 54px;
-      margin-bottom: 6px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      transition: all 0.2s ease;
-    }
-
-    /* Route-Level Operational Banner */
-    .route-meta-banner {
-      background: rgba(30, 41, 59, 0.85);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--accent);
-      border-radius: 10px;
-      padding: 10px 14px;
-      margin-bottom: 12px;
-    }
-    .card-badges {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 6px;
-    }
-    .badge {
-      font-size: 0.72rem;
-      font-weight: 600;
-      padding: 2px 8px;
+      padding: 3px 8px;
       border-radius: 999px;
-      display: inline-block;
       white-space: nowrap;
+      letter-spacing: 0.01em;
     }
-    .badge-fare { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.35); }
-    .badge-info { background: rgba(56, 189, 248, 0.12); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.28); }
-    .badge-warn { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
-    .card-disclaimer {
+    .area-yuzawa { background: rgba(56,189,248,0.14); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.38); }
+    .area-minami { background: rgba(129,140,248,0.16); color: #c7d2fe; border: 1px solid rgba(129,140,248,0.42); }
+    .st-open { background: rgba(16,185,129,0.18); color: #34d399; border: 1px solid rgba(16,185,129,0.5); }
+    .st-sight { background: rgba(56,189,248,0.18); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.5); }
+    .st-delayed { background: rgba(245,158,11,0.18); color: #fbbf24; border: 1px solid rgba(245,158,11,0.5); }
+    .st-closed { background: rgba(239,68,68,0.2); color: #fca5a5; border: 1px solid rgba(239,68,68,0.55); }
+    .wx-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(51, 65, 85, 0.85);
+      font-size: 0.76rem;
+      color: #e2e8f0;
+      flex-wrap: wrap;
+    }
+    .wx-strip.wx-loading { color: var(--text-muted); }
+    .wx-main {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+    }
+    .wx-stats {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: #cbd5e1;
+      font-variant-numeric: tabular-nums;
+    }
+    .wx-elev {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .meta-note {
       font-size: 0.78rem;
       color: #cbd5e1;
-      margin: 0;
-      line-height: 1.4;
-    }
-    .route-stops-strip {
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px solid rgba(148, 163, 184, 0.2);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 5px;
-      font-size: 0.74rem;
-    }
-    .route-stops-label {
-      font-weight: 700;
-      color: #7dd3fc;
-      margin-right: 2px;
-    }
-    .route-stop-pill {
-      background: rgba(15, 23, 42, 0.75);
-      border: 1px solid var(--border);
-      color: #e2e8f0;
-      padding: 3px 8px;
-      border-radius: 6px;
-      white-space: nowrap;
-      font-size: inherit;
-      font-family: inherit;
-      cursor: pointer;
-      touch-action: manipulation;
-      transition: all 0.15s ease;
-    }
-    .route-stop-pill:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-    .route-stop-pill.active {
-      background: rgba(56, 189, 248, 0.2);
-      border-color: var(--accent);
-      color: #7dd3fc;
-      font-weight: 700;
-    }
-
-    /* Services Cross-Link Banner */
-    .services-nav-banner {
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.12) 0%, rgba(30, 41, 59, 0.9) 100%);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .services-nav-content {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-    .services-nav-icon {
-      font-size: 1.4rem;
-      flex-shrink: 0;
-    }
-    .services-nav-text {
-      display: flex;
-      flex-direction: column;
-      line-height: 1.3;
-      min-width: 0;
-    }
-    .services-nav-text strong {
-      font-size: 0.88rem;
-      color: #f8fafc;
-      font-weight: 700;
-    }
-    .services-nav-text span {
-      font-size: 0.74rem;
-      color: #94a3b8;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .services-nav-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--accent);
-      color: #0f172a;
-      text-decoration: none;
-      font-size: 0.8rem;
-      font-weight: 700;
-      padding: 8px 14px;
-      border-radius: 8px;
-      flex-shrink: 0;
-      transition: opacity 0.15s, transform 0.15s;
-    }
-    .services-nav-btn:hover {
-      opacity: 0.9;
-      transform: translateX(2px);
-    }
-    .services-nav-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-      flex-wrap: wrap;
-    }
-    .services-nav-btn.secondary {
-      background: rgba(56, 189, 248, 0.14);
-      color: #7dd3fc;
-      border: 1px solid rgba(56, 189, 248, 0.45);
-    }
-    .services-nav-btn.secondary:hover {
-      background: rgba(56, 189, 248, 0.24);
-      color: #bae6fd;
-    }
-    @media (max-width: 480px) {
-      .services-nav-banner {
-        flex-direction: column;
-        align-items: stretch;
-        padding: 12px;
-      }
-      .services-nav-actions {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        margin-top: 4px;
-      }
-      .services-nav-btn {
-        justify-content: center;
-      }
-    }
-
-    /* Bus Stop / Pole Badge */
-    .platform-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: #38bdf8;
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.28);
-      padding: 2px 8px;
-      border-radius: 6px;
-      margin-top: 5px;
-      letter-spacing: 0.02em;
-    }
-
-    /* Transit Alert & Disruption Notice */
-    .transit-alert-box {
-      position: relative;
-      background: rgba(245, 158, 11, 0.08);
-      border: 1px solid rgba(245, 158, 11, 0.3);
-      border-left: 4px solid #f59e0b;
-      border-radius: 10px;
-      padding: 12px 44px 12px 14px;
-      margin-bottom: 16px;
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-    }
-    .alert-icon {
-      font-size: 1.3rem;
-      line-height: 1.2;
-      flex-shrink: 0;
-    }
-    .alert-content {
-      font-size: 0.85rem;
       line-height: 1.45;
-      color: #e2e8f0;
+      min-height: 34px;
     }
-    .alert-title {
-      font-size: 0.9rem;
-      font-weight: 700;
-      color: #fbbf24;
-      margin-bottom: 4px;
+    .override-line {
+      color: #fde68a;
+      font-weight: 600;
+      margin-bottom: 3px;
     }
-    .alert-desc { color: #cbd5e1; }
-    .alert-en {
-      display: block;
-      margin-top: 6px;
-      font-size: 0.8rem;
-      color: #94a3b8;
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: auto;
     }
-    .alert-close-btn {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      background: transparent;
-      border: none;
-      color: #94a3b8;
-      font-size: 22px;
-      line-height: 1;
-      cursor: pointer;
-      padding: 6px;
-      display: flex;
+    .btn-row.single { grid-template-columns: 1fr; }
+    .btn {
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      border-radius: 6px;
-      touch-action: manipulation;
-      transition: color 0.15s ease, background-color 0.15s ease;
-    }
-    .alert-close-btn:hover,
-    .alert-close-btn:active {
-      color: #f8fafc;
-      background: rgba(255, 255, 255, 0.12);
-    }
-    .card-main {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      width: 100%;
-      gap: 12px;
-    }
-    .time { font-size: 1.25rem; font-weight: 700; color: var(--text); }
-    .trip-badge { display: block; font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
-    .info-col { text-align: right; }
-    .stop-name { font-size: 0.9rem; font-weight: 600; color: var(--text); }
-    .details { display: flex; gap: 6px; justify-content: flex-end; align-items: center; margin-top: 4px; }
-    .fare-tag {
-      font-size: 0.72rem;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 6px;
-      background: rgba(16, 185, 129, 0.15);
-      color: #34d399;
-      border: 1px solid rgba(16, 185, 129, 0.35);
-    }
-    .map-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
+      gap: 5px;
+      padding: 8px 10px;
+      border-radius: 8px;
       font-size: 0.78rem;
       font-weight: 700;
-      color: #0f172a;
-      background: var(--accent);
-      padding: 4px 10px;
-      border-radius: 6px;
       text-decoration: none;
-      white-space: nowrap;
-      transition: opacity 0.15s ease;
-    }
-    .map-link:hover, .map-link:active { opacity: 0.88; }
-    .notice {
-      text-align: center;
-      padding: 28px 16px;
-      color: var(--text-muted);
-      background: var(--card-bg);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 0.9rem;
+      color: var(--text);
+      background: rgba(15, 23, 42, 0.55);
+      text-align: center;
     }
-
-    /* Interactive Boarding Map Card (Leaflet + GSI Japan Tiles) */
-    .map-card {
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-cam {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: #34d399;
+    }
+    .btn-cam:hover { background: rgba(16, 185, 129, 0.25); color: #6ee7b7; }
+    details.fw-panel {
+      margin-top: 16px;
       background: var(--card-bg);
       border: 1px solid var(--border);
       border-radius: 12px;
       overflow: hidden;
-      margin-bottom: 16px;
-      box-shadow: 0 8px 18px -6px rgba(15, 23, 42, 0.55);
     }
-    .map-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      padding: 10px 14px;
-      border-bottom: 1px solid var(--border);
-      background: rgba(15, 23, 42, 0.55);
-    }
-    .map-title {
-      font-size: 0.86rem;
+    details.fw-panel summary {
+      padding: 12px 14px;
+      cursor: pointer;
+      font-size: 0.92rem;
       font-weight: 700;
-      color: var(--text-main);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .map-controls {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .map-btn {
-      background: rgba(56, 189, 248, 0.12);
       color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      padding: 4px 10px;
-      border-radius: 7px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .map-btn:hover { background: rgba(56, 189, 248, 0.25); }
-    .map-btn.active {
-      background: var(--accent);
-      color: #0f172a;
-      border-color: var(--accent);
-    }
-    .map-btn.gps {
-      background: rgba(16, 185, 129, 0.14);
-      color: #34d399;
-      border-color: rgba(52, 211, 153, 0.4);
-    }
-    .map-btn.gps:hover { background: rgba(16, 185, 129, 0.28); }
-    #boardingMap {
-      width: 100%;
-      height: 290px;
-      background: #0b1220;
-      z-index: 1;
-    }
-    .map-footer-note {
-      padding: 6px 14px;
-      font-size: 0.72rem;
-      color: var(--text-muted);
-      background: rgba(15, 23, 42, 0.45);
-      border-top: 1px solid var(--border);
+      list-style: none;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .pulse-pin {
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: #10b981;
-      border: 3px solid #fff;
-      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.75);
-      animation: pinPulse 1.8s infinite;
-    }
-    @keyframes pinPulse {
-      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.75); }
-      70% { box-shadow: 0 0 0 14px rgba(16, 185, 129, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
-    }
-    .other-pin {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: #38bdf8;
-      border: 2px solid #fff;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
-    }
-    .user-dot {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: #3b82f6;
-      border: 2.5px solid #fff;
-      box-shadow: 0 0 10px rgba(59, 130, 246, 0.9);
-    }
-    .leaflet-popup-content-wrapper, .leaflet-popup-tip {
-      background: #1e293b;
-      color: #f8fafc;
-      border: 1px solid #334155;
-    }
-    .leaflet-popup-content { margin: 10px 12px; }
-    .popup-walk-btn {
-      display: inline-block;
-      margin-top: 6px;
-      padding: 5px 10px;
-      border-radius: 6px;
-      background: #10b981;
-      color: #fff !important;
-      text-decoration: none;
-      font-size: 0.74rem;
-      font-weight: 700;
-    }
-
-    /* Ski Resort Quick-Picker */
-    .resort-quick-bar {
-      display: none;
-      margin-bottom: 14px;
-      padding: 10px 12px;
-      background: rgba(30, 41, 59, 0.75);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-    }
-    .resort-quick-label {
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      margin-bottom: 8px;
-      display: block;
-    }
-    .resort-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .resort-pill {
-      background: var(--card-bg);
-      color: var(--text-main);
-      border: 1px solid var(--border);
-      padding: 6px 11px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 600;
-      cursor: pointer;
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: transparent;
       user-select: none;
-      position: relative;
-      z-index: 5;
-      transition: all 0.15s ease;
     }
-    .resort-pill:hover {
-      border-color: var(--accent);
-      color: var(--accent);
+    details.fw-panel summary::-webkit-details-marker { display: none; }
+    details.fw-panel summary::after {
+      content: '▾';
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      transition: transform 0.2s ease;
     }
-    .resort-pill.active {
-      background: var(--accent);
-      color: #0f172a;
-      border-color: var(--accent);
+    details.fw-panel[open] summary::after { transform: rotate(180deg); }
+    .fw-body {
+      padding: 0 14px 14px;
+      border-top: 1px solid var(--border);
+    }
+    .fw-note {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin: 10px 0 8px;
+      line-height: 1.45;
+    }
+    .fw-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+    }
+    .fw-table th, .fw-table td {
+      text-align: left;
+      padding: 7px 6px;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.7);
+      vertical-align: top;
+    }
+    .fw-table th {
+      color: var(--text-muted);
+      font-size: 0.7rem;
       font-weight: 700;
+      letter-spacing: 0.02em;
     }
-    .badge-link {
-      background: rgba(16, 185, 129, 0.16);
-      color: #34d399;
-      border: 1px solid rgba(52, 211, 153, 0.4);
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
+    .fw-table tr:last-child td { border-bottom: none; }
+    .fw-date { white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 600; color: #e2e8f0; }
+    .fw-time { white-space: nowrap; font-variant-numeric: tabular-nums; color: #fde68a; }
+    .footer {
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      line-height: 1.55;
     }
-    .badge-link:hover {
-      background: rgba(16, 185, 129, 0.28);
+    .footer a { color: var(--accent); text-decoration: none; }
+    .footer a:hover { text-decoration: underline; }
+    .footer code {
+      background: rgba(15, 23, 42, 0.7);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.72rem;
     }
   </style>
 </head>
 <body>
-
 <div class="container">
   <header>
-    <h1 id="appTitle">🚌 Yuzawa Transit</h1>
-    <select id="langSelect">
+    <h1 id="pageTitle">Ski Resort Official Status &amp; Live Cameras</h1>
+    <select id="langSelect" aria-label="Language">
       <option value="en">English</option>
       <option value="jp">日本語</option>
       <option value="zh_tr">繁體中文</option>
@@ -787,2359 +346,850 @@
     </select>
   </header>
 
-  <!-- Station Services Triage Callout -->
-  <div class="services-nav-banner">
-    <div class="services-nav-content">
-      <span class="services-nav-icon">ℹ️</span>
-      <div class="services-nav-text">
-        <strong id="servicesNavTitle">Station Services & Town Guide</strong>
-        <span id="servicesNavSub">Luggage storage, day-use onsen, taxi plans & town map</span>
-      </div>
+  <div class="nav-row">
+    <a class="nav-chip primary" id="linkTownBoard" href="https://www.e-yuzawa.gr.jp/ski-print/" target="_blank" rel="noopener noreferrer">📋 Yuzawa Town Official Board (JP) ↗</a>
+    <a class="nav-chip" id="linkServices" href="https://yukiguni-kankosha.github.io/services/">← Services Guide</a>
+    <a class="nav-chip" id="linkTransit" href="https://yukiguni-kankosha.github.io/transit-digitization/">🚌 Bus &amp; Shuttle Times</a>
+    <a class="nav-chip" href="https://www.live-cam.pref.niigata.jp/" target="_blank" rel="noopener noreferrer" id="linkNiigataCam">📹 Niigata Area Cams ↗</a>
+  </div>
+
+  <div class="notice-bar" id="noticeBar">
+    <strong>No stale status cache:</strong> For accurate daily openings, lift runs, and snow depth, check the official Yuzawa Town Board (for Yuzawa Town resorts) or each resort’s official page &amp; live camera. Weather strips below are live mid-mountain forecast model values only.
+  </div>
+
+  <div class="toolbar">
+    <div class="filter-bar">
+      <button type="button" class="filter-btn active" data-filter="all" id="fltAll">All Resorts</button>
+      <button type="button" class="filter-btn" data-filter="cam" id="fltCam">Has Live Cam</button>
+      <button type="button" class="filter-btn" data-filter="yuzawa" id="fltYuzawa">Yuzawa Town</button>
+      <button type="button" class="filter-btn" data-filter="minami" id="fltMinami">Minamiuonuma</button>
     </div>
-    <div class="services-nav-actions">
-      <a id="skiNavBtnLink" href="https://yukiguni-kankosha.github.io/services/ski/" class="services-nav-btn secondary">
-        <span>🎿</span>
-        <span id="skiNavBtn">Ski Status &amp; Cams</span>
-      </a>
-      <a id="servicesNavBtnLink" href="https://yukiguni-kankosha.github.io/services/" class="services-nav-btn">
-        <span id="servicesNavBtn">View Guide</span>
-        <span>→</span>
-      </a>
+    <div class="wx-meta">
+      <span class="wx-dot" id="wxDot"></span>
+      <span id="wxStatusText">Loading live weather…</span>
+      <button type="button" class="wx-refresh" id="wxRefreshBtn" title="Refresh weather">↻</button>
     </div>
   </div>
 
-  <!-- Multi-Language Search -->
-  <div class="search-wrapper">
-    <input type="text" id="searchInput" class="search-input-box" placeholder="🔍 Search stop or route..." autocomplete="off">
-    <button id="clearSearch" class="clear-search-btn">✕</button>
-    <div id="searchDropdown" class="search-dropdown"></div>
-  </div>
+  <div class="grid" id="resortGrid"></div>
 
-  <!-- Mode Toggle -->
-  <div class="mode-toggle">
-    <button class="mode-btn" id="btnWinter" onclick="switchMode('winter')">❄️ Winter Shuttles</button>
-    <button class="mode-btn active" id="btnPublic" onclick="switchMode('public')">🚍 Public Transit</button>
-  </div>
+  <details class="fw-panel" id="fwPanel">
+    <summary id="fwTitle">🎆 2027 Winter Fireworks Schedule (Yuzawa)</summary>
+    <div class="fw-body">
+      <div class="fw-note" id="fwNote">Planned dates &amp; start times from the Yuzawa DMO winter schedule. May be postponed or canceled depending on weather — check each resort’s official page for confirmation.</div>
+      <table class="fw-table">
+        <thead>
+          <tr>
+            <th id="fwThDate">Date</th>
+            <th id="fwThTime">Time</th>
+            <th id="fwThResort">Resort</th>
+          </tr>
+        </thead>
+        <tbody id="fwBody"></tbody>
+      </table>
+    </div>
+  </details>
 
-  <!-- Ski Resort Quick-Picker (Winter Mode) -->
-  <div id="resortQuickBar" class="resort-quick-bar">
-    <span class="resort-quick-label" id="resortQuickLabel">🏔️ Quick Pick by Ski Resort:</span>
-    <div id="resortPills" class="resort-pills"></div>
-  </div>
-
-  <!-- Filter Grid -->
-  <div class="controls">
-    <div class="control-group">
-      <label id="lblRoute">Route</label>
-      <select id="routeSelect"></select>
-    </div>
-    <div class="control-group">
-      <label id="lblDir">Direction</label>
-      <select id="dirSelect"></select>
-    </div>
-    <div class="control-group">
-      <label id="lblStop">Boarding Stop (From)</label>
-      <select id="stopSelect"></select>
-    </div>
-    <div class="control-group">
-      <label id="lblDest">Get-Off Stop (To)</label>
-      <select id="destSelect"></select>
-    </div>
-    <div class="control-group" style="grid-column: span 2;">
-      <label id="lblDay">Schedule Type (Auto-detected)</label>
-      <select id="daySelect"></select>
-    </div>
-  </div>
-
-  <!-- Route Alerts -->
-  <div id="hakkaisanAlert" class="transit-alert-box" style="display: none;">
-    <div class="alert-icon">⚠️</div>
-    <div class="alert-content">
-      <p class="alert-title"><strong>八海山ロープウェー方面 路線バス運行終了のお知らせ</strong> / Service Notice: Hakkaisan Ropeway</p>
-      <p class="alert-desc">
-        2026年10月1日をもって六日町駅〜八海山スキー場間の路線バス運行は終了しました。平日はAIオンデマンド交通「MOSS」（要予約）、土日祝日はタクシーをご利用ください。<br>
-        <span class="alert-en">Direct bus service from Muikamachi Station to Hakkaisan Ropeway ended on Oct 1, 2026. On weekdays, use on-demand bus "MOSS" (booking required); on weekends/holidays, take a taxi.</span>
-      </p>
-    </div>
-    <button type="button" class="alert-close-btn" onclick="dismissAlert('hakkaisanAlert')" aria-label="Dismiss alert">&times;</button>
-  </div>
-
-  <div id="winterAlert" class="transit-alert-box" style="display: none;">
-    <div class="alert-icon">❄️</div>
-    <div class="alert-content">
-      <p class="alert-title"><strong>2026–2027 冬季シャトルバス運行案内（完全キャッシュレス）</strong> / 2026–2027 Winter Shuttles Notice</p>
-      <p class="alert-desc">
-        運行期間：2026年12月24日〜2027年3月22日。スキー場周遊シャトルバス（ブルー・オレンジ）は<strong>車内での現金およびSuica等の交通系ICカードは利用できません</strong>。事前Web購入（1日100円）または乗車時にクレジットカードタッチ決済／QRコード決済（1回100円）をご利用ください。<br>
-        <span class="alert-en">Active: Dec 24, 2026 – Mar 22, 2027. Resort shuttles (Blue & Orange) are <strong>100% cashless (No Cash / No Suica accepted)</strong>. Buy online (¥100 1-Day Pass) or pay onboard via Credit Card tap / QR Pay (¥100/ride).</span>
-      </p>
-    </div>
-    <button type="button" class="alert-close-btn" onclick="dismissAlert('winterAlert')" aria-label="Dismiss alert">&times;</button>
-  </div>
-
-  <!-- Route-Level Operational Metadata Banner -->
-  <div id="routeMetaContainer"></div>
-
-  <!-- Pinned Dual Hero Cards: Next Bus + Where to Board -->
-  <div id="nextBusHeroContainer"></div>
-
-  <!-- Interactive Boarding Stop Map -->
-  <div id="boardingMapSection" class="map-card" style="display:none;">
-    <div class="map-header">
-      <span class="map-title" id="mapTitleLabel">🗺️ Boarding Stop Map</span>
-      <div class="map-controls">
-        <button type="button" class="map-btn active" id="btnMapStreet">🗺️ Map</button>
-        <button type="button" class="map-btn" id="btnMapSatellite">🛰️ Satellite</button>
-        <button type="button" class="map-btn gps" id="btnMapLocate">📍 Where am I?</button>
-        <button type="button" class="map-btn" id="btnMapRecenter">🎯 Re-center</button>
-      </div>
-    </div>
-    <div id="boardingMap"></div>
-    <div id="stationShortcutTip" style="margin:8px 12px 0;padding:8px 11px;border-radius:8px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.35);font-size:0.78rem;line-height:1.45;color:var(--text);"></div>
-    <div class="map-footer-note">
-      <span id="mapCoordNote"></span>
-      <span>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;">OpenStreetMap</a> contributors</span>
-    </div>
-  </div>
-
-  <!-- Timetable List -->
-  <div id="scheduleContainer">
-    <div class="notice">Loading timetables...</div>
+  <div class="footer" id="footerNote">
+    Official Yuzawa Town summary: <a href="https://www.e-yuzawa.gr.jp/ski-print/" target="_blank" rel="noopener noreferrer">e-yuzawa.gr.jp/ski-print/</a> (<a href="https://www.e-yuzawa.gr.jp/ski/" target="_blank" rel="noopener noreferrer">multilingual view</a>). All 7 Minamiuonuma resorts link to their own official sites because no unified municipal live table exists. Weather estimates by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a> (CC BY 4.0). Optional staff-notice hook: set <code>STATUS_SHEET_CSV</code> to a published Google Sheet CSV URL to display temporary front-desk notes without editing HTML.
   </div>
 </div>
 
 <script>
-  // 1. Resolve Language: URL parameter -> LocalStorage -> Browser default -> English fallback
-  const SUPPORTED_LANGS = ['en', 'jp', 'zh_tr', 'zh_si', 'ko'];
+  // Optional zero-script override: paste your published Google Sheet CSV URL below to enable sudden front-desk alerts.
+  // open, sight & delayed stay visible until cleared; closed (and note-only rows) auto-expire after STATUS_TTL_HOURS (default: 48h).
+  // Expected columns: Resort_Code, Resort_JP, Status (open|sight|delayed|closed), Note_JP, Note_EN, Note_ZH_TR, Note_ZH_SI, Note_KO, Snow_Depth, Updated
+  const STATUS_SHEET_CSV = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRHAXjST96IPvzjIYK4zC0O2kUDWTikbhycAeeRzofpyzzrliwiThjGNrsfiWBogrbe6mOk2U-tlJqd/pub?gid=0&single=true&output=csv';
+  const STATUS_TTL_HOURS = 48;
+  const WX_CACHE_KEY = 'yuzawa_resort_wx_v2';
+  const WX_CACHE_TTL_MS = 15 * 60 * 1000; // 15 minutes
 
-  function safeGetItem(key) {
-    try { return localStorage.getItem(key); } catch (e) { return null; }
-  }
-  function safeSetItem(key, value) {
-    try { localStorage.setItem(key, value); } catch (e) {}
-  }
-
-  function detectBrowserLang() {
-    const full = (navigator.language || '').toLowerCase();
-    if (full.startsWith('ja')) return 'jp';
-    if (full.startsWith('ko')) return 'ko';
-    if (full.startsWith('zh')) return /tw|hk|mo|hant/.test(full) ? 'zh_tr' : 'zh_si';
-    if (full.startsWith('en')) return 'en';
-    return null;
-  }
-
-  const urlLang = new URLSearchParams(window.location.search).get('lang');
-  const savedLang = safeGetItem('yuzawa_lang');
-  const browserLang = detectBrowserLang();
-
-  let currentLang = 'en';
-  if (SUPPORTED_LANGS.includes(urlLang)) {
-    currentLang = urlLang;
-  } else if (SUPPORTED_LANGS.includes(savedLang)) {
-    currentLang = savedLang;
-  } else if (SUPPORTED_LANGS.includes(browserLang)) {
-    currentLang = browserLang;
-  }
-
-  safeSetItem('yuzawa_lang', currentLang);
-
-  // --- 2. GLOBAL STATE & CACHE ---
-  const cache = {
-    winter: { rawStops: [], schedules: [], stopsMap: {}, loaded: false },
-    public: { rawStops: [], schedules: [], stopsMap: {}, loaded: false },
-    routesMaster: { map: {}, loaded: false }
+  const UI = {
+    title: {
+      en: 'Ski Resort Official Status & Live Cameras',
+      jp: 'スキー場 公式営業状況＆ライブカメラ一覧',
+      zh_tr: '滑雪場官方營業狀況與即時攝影機',
+      zh_si: '滑雪场官方营业状况与实时摄像头',
+      ko: '스키장 공식 운영 현황 & 라이브 카메라'
+    },
+    townBoard: {
+      en: '📋 Yuzawa Town Official Ski Info ↗',
+      jp: '📋 湯沢町公式 積雪・営業一覧 ↗',
+      zh_tr: '📋 湯澤町官方滑雪資訊 ↗',
+      zh_si: '📋 汤泽町官方滑雪信息 ↗',
+      ko: '📋 유자와정 공식 스키 정보 ↗'
+    },
+    backServices: { en: '← Services Guide', jp: '← 駅サービス案内', zh_tr: '← 車站服務指南', zh_si: '← 车站服务指南', ko: '← 역 서비스 안내' },
+    backTransit: { en: '🚌 Bus & Shuttle Times', jp: '🚌 バス・シャトル時刻表', zh_tr: '🚌 巴士・接駁車時刻表', zh_si: '🚌 巴士・接驳车时刻表', ko: '🚌 버스·셔틀 시간표' },
+    niigataCam: { en: '📹 Niigata Area Cams ↗', jp: '📹 新潟県ライブカメラ ↗', zh_tr: '📹 新潟縣即時影像 ↗', zh_si: '📹 新潟县实时画面 ↗', ko: '📹 니가타현 라이브 카메라 ↗' },
+    notice: {
+      en: '<strong>No stale status cache:</strong> For accurate daily openings, lift runs, and snow depth, check the official Yuzawa Town Board (for Yuzawa Town resorts) or each resort’s official page &amp; live camera. Weather strips below are live mid-mountain forecast model values only.',
+      jp: '<strong>最新状況は公式ページへ：</strong>滑走可否・リフト運行・積雪量・観光営業は日々変わります。湯沢町内は「湯沢町公式一覧」、各スキー場や南魚沼エリア（石打丸山・舞子）は各公式サイト・ライブカメラでご確認ください。天気バーは中腹標高の予測モデル値です。',
+      zh_tr: '<strong>不快取舊營業狀態：</strong>當日開放情形、纜車運行與積雪量請以湯澤町官方一覽表或各雪場官網／即時影像為準。下方天氣條僅為中段海拔預報模型值。',
+      zh_si: '<strong>不缓存旧营业状态：</strong>当日开放情况、缆车运行与积雪量请以汤泽町官方一览表或各雪场官网／实时画面为准。下方天气条仅为中段海拔预报模型值。',
+      ko: '<strong>최신 현황은 공식 페이지 확인:</strong> 당일 개장 여부·리프트 운행·적설량은 유자와정 공식 현황판 또는 각 스키장 공식 사이트·라이브 카메라에서 확인하세요. 아래 날씨는 중턱 고도 예보 모델 값입니다.'
+    },
+    fltAll: { en: 'All Resorts', jp: 'すべて', zh_tr: '全部雪場', zh_si: '全部雪场', ko: '전체' },
+    fltCam: { en: 'Has Live Cam', jp: 'ライブカメラあり', zh_tr: '有即時影像', zh_si: '有实时画面', ko: '라이브 카메라 있음' },
+    fltYuzawa: { en: 'Yuzawa Town', jp: '湯沢町', zh_tr: '湯澤町', zh_si: '汤泽町', ko: '유자와정' },
+    fltMinami: { en: 'Minamiuonuma', jp: '南魚沼市', zh_tr: '南魚沼市', zh_si: '南鱼沼市', ko: '미나미우오누마' },
+    areaLabels: {
+      yuzawa: { en: 'Yuzawa Town', jp: '湯沢町', zh_tr: '湯澤町', zh_si: '汤泽町', ko: '유자와정' },
+      minami: { en: 'Minamiuonuma', jp: '南魚沼市', zh_tr: '南魚沼市', zh_si: '南鱼沼市', ko: '미나미우오누마' }
+    },
+    fwTitle: {
+      en: '🎆 2027 Winter Fireworks Schedule (Yuzawa)',
+      jp: '🎆 湯沢冬花火 2027 全体スケジュール',
+      zh_tr: '🎆 湯澤冬季煙火 2027 總時刻表',
+      zh_si: '🎆 汤泽冬季烟花 2027 总时刻表',
+      ko: '🎆 유자와 겨울 불꽃축제 2027 일정'
+    },
+    fwNote: {
+      en: 'Planned dates & start times from the Yuzawa DMO winter schedule. May change or be canceled due to weather — verify with each resort.',
+      jp: '湯沢DMO公開の予定スケジュールです。天候により変更・中止となる場合があります。詳細は各スキー場へお問合せください。',
+      zh_tr: '此為湯澤 DMO 公告之預定時程，可能因天候變更或取消，詳情請洽各滑雪場。',
+      zh_si: '此为汤泽 DMO 公告之预定日程，可能因天气变更或取消，详情请洽各滑雪场。',
+      ko: '유자와 DMO 공개 예정 일정입니다. 날씨에 따라 변경·취소될 수 있으니 각 스키장에 확인하세요.'
+    },
+    fwThDate: { en: 'Date', jp: '実施日（予定）', zh_tr: '日期', zh_si: '日期', ko: '날짜' },
+    fwThTime: { en: 'Time', jp: '打上げ時間', zh_tr: '施放時間', zh_si: '燃放时间', ko: '시간' },
+    fwThResort: { en: 'Resort', jp: 'スキー場', zh_tr: '滑雪場', zh_si: '滑雪场', ko: '스키장' },
+    statusLabels: {
+      open:    { en: 'Open', jp: '営業中', zh_tr: '營業中', zh_si: '营业中', ko: '영업 중' },
+      sight:   { en: 'Sightseeing', jp: '観光営業', zh_tr: '觀光營業', zh_si: '观光营业', ko: '관광 운행' },
+      delayed: { en: 'Delayed', jp: '見合わせ・延期', zh_tr: '暫緩・延期', zh_si: '暂缓・延期', ko: '지연·연기' },
+      closed:  { en: 'Closed', jp: '運休・休止', zh_tr: '停運・暫停', zh_si: '停运・暂停', ko: '운휴·휴업' }
+    },
+    btnStatus: { en: 'Official Status ↗', jp: '公式営業情報 ↗', zh_tr: '官方即時狀況 ↗', zh_si: '官方实时状况 ↗', ko: '공식 운영 현황 ↗' },
+    btnCam: { en: 'Live Camera ↗', jp: 'ライブカメラ ↗', zh_tr: '即時影像 ↗', zh_si: '实时画面 ↗', ko: '라이브 카메라 ↗' },
+    wxLoading: { en: 'Loading live weather…', jp: '天気を取得中…', zh_tr: '載入即時天氣中…', zh_si: '加载实时天气中…', ko: '실시간 날씨 불러오는 중…' },
+    wxUpdated: { en: 'Weather updated', jp: '天気更新', zh_tr: '天氣更新', zh_si: '天气更新', ko: '날씨 업데이트' },
+    wxErr: { en: 'Weather unavailable', jp: '天気取得エラー', zh_tr: '暫無法取得天氣', zh_si: '暂无法获取天气', ko: '날씨 불러오기 실패' },
+    wxTodaySnow: { en: 'today', jp: '本日降雪', zh_tr: '今日降雪', zh_si: '今日降雪', ko: '오늘 적설' }
   };
 
-  let currentMode = window.location.hash === '#winter' ? 'winter' : 'public';
-
-  const SHEET_BASE_WORK = 'PLACEHOLDER_WORK_URL'; 
-  const SHEET_BASE_PERSONAL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vT4XgepABOjpsBX4-KSJ93em-AETYmfY-1VLszziG7MuluSKtLLCG-MYlaTD5hY6t5WZTvx46RBtXep/pub';
-  
-  const DATA_CONFIG = {
-    routesMaster: [
-      `${SHEET_BASE_WORK}?gid=198418427&single=true&output=csv`,
-      `${SHEET_BASE_PERSONAL}?gid=198418427&single=true&output=csv`,
-      './Routes_Master.csv'
-    ],
-    winter: {
-      stops: [
-        `${SHEET_BASE_WORK}?gid=1435758286&single=true&output=csv`,
-        `${SHEET_BASE_PERSONAL}?gid=1435758286&single=true&output=csv`,
-        './Winter_Transit_Stops.csv'
-      ],
-      schedules: [
-        `${SHEET_BASE_WORK}?gid=1362971870&single=true&output=csv`,
-        `${SHEET_BASE_PERSONAL}?gid=1362971870&single=true&output=csv`,
-        './Winter_Transit_Schedule.csv'
-      ]
-    },
-    public: {
-      stops: [
-        `${SHEET_BASE_WORK}?gid=1059473422&single=true&output=csv`,
-        `${SHEET_BASE_PERSONAL}?gid=1059473422&single=true&output=csv`,
-        './Public_Transit_Stops.csv'
-      ],
-      schedules: [
-        `${SHEET_BASE_WORK}?gid=0&single=true&output=csv`,
-        `${SHEET_BASE_PERSONAL}?gid=0&single=true&output=csv`,
-        './Public_Transit_Schedule.csv'
-      ]
-    }
-  };
-
-  const I18N = {
-    ui: {
-      title: { en: '🚌 Yuzawa Transit', jp: '🚌 湯沢町 交通案内', zh_tr: '🚌 湯澤交通指南', zh_si: '🚌 汤泽交通指南', ko: '🚌 유자와 교통 가이드' },
-      winterBtn: { en: '❄️ Winter Shuttles', jp: '❄️ 冬季シャトルバス', zh_tr: '❄️ 冬季接駁車', zh_si: '❄️ 冬季接驳车', ko: '❄️ 겨울 셔틀버스' },
-      publicBtn: { en: '🚍 Public Transit', jp: '🚍 路線バス', zh_tr: '🚍 路線公車', zh_si: '🚍 路线公交', ko: '🚍 일반 노선버스' },
-      routeLabel: { en: 'Route', jp: '路線', zh_tr: '路線', zh_si: '路线', ko: '노선' },
-      dirLabel: { en: 'Direction', jp: '方面 / 行き先', zh_tr: '方向', zh_si: '方向', ko: '방향' },
-      dayLabel: { en: 'Schedule Type (Auto-detected)', jp: '運行区分（自動判別）', zh_tr: '運行類別（自動判別）', zh_si: '运行类别（自动判别）', ko: '운행 구분 (자동 감지)' },
-      stopLabel: { en: 'Boarding Stop (From)', jp: '乗車バス停（出発）', zh_tr: '乘車站牌（起點）', zh_si: '乘车站牌（起点）', ko: '탑승 정류장 (출발)' },
-      destLabel: { en: 'Get-Off Stop (To)', jp: '降車バス停（行き先）', zh_tr: '下車站牌（目的地）', zh_si: '下车站牌（目的地）', ko: '하차 정류장 (도착)' },
-      terminusOption: { en: 'Final Terminus / End of Line', jp: '終点まで', zh_tr: '行駛至終點站', zh_si: '行驶至终点站', ko: '종점까지' },
-      mins: { en: 'min', jp: '分', zh_tr: '分鐘', zh_si: '分钟', ko: '분' },
-      allDays: { en: 'All Operating Days', jp: 'すべての運行日', zh_tr: '所有運行日', zh_si: '所有运行日', ko: '모든 운행일' },
-      allStops: { en: 'All Stops along Route', jp: '路線内のすべての停留所', zh_tr: '沿途所有站牌', zh_si: '沿途所有站牌', ko: '노선 내 모든 정류장' },
-      free: { en: 'Free', jp: '無料', zh_tr: '免費', zh_si: '免费', ko: '무료' },
-      terminal: { en: 'Terminal Station', jp: '発着拠点', zh_tr: '出發總站', zh_si: '始发总站', ko: '출발/도착역' },
-      toFromStation: { en: '(to/from Sta.)', jp: '(駅発着運賃)', zh_tr: '(往返車站票價)', zh_si: '(往返车站票价)', ko: '(역 왕복 요금)' },
-      trip: { en: 'Trip', jp: '便', zh_tr: '班次', zh_si: '班次', ko: '운행편' },
-      map: { en: '📍 Map ↗', jp: '📍 地図 ↗', zh_tr: '📍 地圖 ↗', zh_si: '📍 地图 ↗', ko: '📍 지도 ↗' },
-      nextBus: { en: 'NEXT BUS', jp: '次のバス', zh_tr: '下一班車', zh_si: '下一班车', ko: '다음 버스' },
-      firstTomorrow: { en: 'FIRST BUS (TOMORROW)', jp: '明日の始発', zh_tr: '明日首班車', zh_si: '明日首班车', ko: '내일 첫차' },
-      boardingAt: { en: 'WHERE TO BOARD', jp: '乗車場所・のりば', zh_tr: '乘車地點・月台', zh_si: '乘车地点・站台', ko: '탑승 위치・정류장' },
-      stopMap: { en: 'Open in Google Maps ↗', jp: 'Googleマップで開く ↗', zh_tr: '在 Google 地圖開啟 ↗', zh_si: '在 Google 地图打开 ↗', ko: 'Google 지도에서 열기 ↗' },
-      inMins: { en: 'in {m} min', jp: 'あと{m}分', zh_tr: '{m}分鐘後', zh_si: '{m}分钟后', ko: '{m}분 후' },
-      inHrsMins: { en: 'in {h}h {m}m', jp: 'あと{h}時間{m}分', zh_tr: '{h}小時{m}分後', zh_si: '{h}小时{m}分后', ko: '{h}시간 {m}분 후' },
-      departingNow: { en: 'Departing now', jp: 'まもなく発車', zh_tr: '即將發車', zh_si: '即将发车', ko: '곧 출발' },
-      following: { en: 'Next after:', jp: 'その次:', zh_tr: '後續班次:', zh_si: '后续班次:', ko: '다음 편:' },
-      mapTitle: { en: '🗺️ Boarding Stop Map', jp: '🗺️ のりば・停留所マップ', zh_tr: '🗺️ 乘車月台地圖', zh_si: '🗺️ 乘车站台地图', ko: '🗺️ 탑승 정류장 지도' },
-      mapStreet: { en: '🗺️ Map', jp: '🗺️ 地図', zh_tr: '🗺️ 地圖', zh_si: '🗺️ 地图', ko: '🗺️ 지도' },
-      mapSatellite: { en: '🛰️ Satellite', jp: '🛰️ 航空写真', zh_tr: '🛰️ 衛星圖', zh_si: '🛰️ 卫星图', ko: '🗺️ 위성지도' },
-      locateMe: { en: '📍 Where am I?', jp: '📍 現在地', zh_tr: '📍 我的位置', zh_si: '📍 我的位置', ko: '📍 내 위치' },
-      recenter: { en: '🎯 Re-center', jp: '🎯 中心へ', zh_tr: '🎯 重新置中', zh_si: '🎯 重新居中', ko: '🎯 중심 이동' },
-      walkHere: { en: '📍 Walk Here (Google Maps) ↗', jp: '📍 ここへの徒歩ルート ↗', zh_tr: '📍 步行導航 (Google 地圖) ↗', zh_si: '📍 步行导航 (Google 地图) ↗', ko: '📍 도보 길찾기 (Google 지도) ↗' },
-      stationShortcutNote: { en: '🚶 <strong>Shortcut (West ↔ East Exit):</strong> Walk straight <em>through</em> the station concourse (2nd floor, ~2 min). Google Maps routes around the outside (~12 min / 800m).', jp: '🚶 <strong>西口 ⇔ 東口の近道：</strong>駅構内の<strong>自由通路（2階）</strong>を通り抜けると徒歩約2分です（Googleマップは外回り約12分・800mで案内される場合があります）。', zh_tr: '🚶 <strong>西口 ⇔ 東口捷徑：</strong>請直接從<strong>站內自由通路（2樓）</strong>穿越，步行約2分鐘（Google地圖可能會導航繞行站外約12分鐘／800公尺）。', zh_si: '🚶 <strong>西口 ⇔ 东口捷径：</strong>请直接从<strong>站内自由通道（2楼）</strong>穿行，步行约2分钟（Google地图可能会导航绕行站外约12分钟／800米）。', ko: '🚶 <strong>서쪽 ⇔ 동쪽 출구 지름길:</strong> 역 내부 <strong>자유통로(2층)</strong>를 통과하면 도보 약 2분입니다(Google 지도는 바깥으로 약 12분/800m 우회 경로로 안내할 수 있습니다).' },
-      youAreHere: { en: 'You are here', jp: '現在地', zh_tr: '您的位置', zh_si: '您的位置', ko: '현재 위치' },
-      gpsUnsupported: { en: 'Geolocation is not supported in this browser.', jp: 'このブラウザは位置情報に対応していません。', zh_tr: '此瀏覽器不支援定位功能。', zh_si: '此浏览器不支持定位功能。', ko: '이 브라우저에서는 위치 정보를 지원하지 않습니다.' },
-      gpsDenied: { en: 'Location permission denied or unavailable.', jp: '位置情報の取得が許可されていないか、利用できません。', zh_tr: '無法取得定位權限或目前無法使用。', zh_si: '无法获取定位权限或当前不可用。', ko: '위치 권한이 거부되었거나 사용할 수 없습니다.' },
-      approxBayNote: { en: 'Approximate station bay pin — add Lat/Lng in Stops sheet to fine-tune.', jp: '駅のりばの目安位置（シートのLat/Lngで微調整可能）', zh_tr: '車站月台參考位置（可在表單 Lat/Lng 微調）', zh_si: '车站站台参考位置（可在表单 Lat/Lng 微调）', ko: '역 승강장 참고 위치 (시트 Lat/Lng에서 미세 조정 가능)' },
-      publicQuickLabel: { en: '🚍 Quick Pick by Destination (shows earliest bus):', jp: '🚍 目的地から探す（最短の便を表示）:', zh_tr: '🚍 依目的地快速搜尋（顯示最快班次）:', zh_si: '🚍 按目的地快速搜索（显示最快班次）:', ko: '🚍 목적지로 빠르게 찾기 (가장 빠른 버스):' },
-      keyStopsLabel: { en: 'Key Stops:', jp: '主な停留所:', zh_tr: '主要停靠站:', zh_si: '主要停靠站:', ko: '주요 정류장:' },
-      resortQuickLabel: { en: '🏔️ Quick Pick by Ski Resort (shows earliest bus):', jp: '🏔️ スキー場から探す（最短の便を表示）:', zh_tr: '🏔️ 依滑雪場快速搜尋（顯示最快班次）:', zh_si: '🏔️ 按滑雪场快速搜索（显示最快班次）:', ko: '🏔️ 스키장으로 빠르게 찾기 (가장 빠른 버스):' },
-      busGoLabel: { en: '🚌 BusGo Live Tracker ↗', jp: '🚌 BusGo 運行状況・案内 ↗', zh_tr: '🚌 BusGo 即時動態 ↗', zh_si: '🚌 BusGo 实时动态 ↗', ko: '🚌 BusGo 실시간 위치 ↗' },
-      winterPeriodLabel: { en: 'Service Period:', jp: '運行期間:', zh_tr: '營運期間:', zh_si: '运营期间:', ko: '운행 기간:' },
-      winterPeriodGeneral: { en: 'Mid-Dec – Late Mar (dates vary by resort)', jp: '12月中旬〜3月下旬頃（スキー場により異なります）', zh_tr: '約12月中旬～3月下旬（依各雪場公告為準）', zh_si: '约12月中旬～3月下旬（以各雪场公告为准）', ko: '12월 중순 ~ 3월 하순 (스키장별 상이)' },
-      startsOn: { en: 'Starts {d}', jp: '{d} 運行開始', zh_tr: '{d} 起運行', zh_si: '{d} 起运营', ko: '{d} 운행 시작' },
-      seasonEnded: { en: 'Season Ended ({d})', jp: '今季運行終了（〜{d}）', zh_tr: '本季已結束（至 {d}）', zh_si: '本季已结束（至 {d}）', ko: '시즌 종료 (~{d})' },
-      stopsAt: { en: 'Stops / Resorts:', jp: '主な停車スキー場・停留所:', zh_tr: '停靠雪場 / 站點:', zh_si: '停靠雪场 / 站点:', ko: '정차 스키장 / 정류장:' },
-      loading: { en: 'Loading timetables...', jp: '時刻表を読み込み中...', zh_tr: '正在載入時刻表...', zh_si: '正在加载时刻表...', ko: '시간표를 불러오는 중...' },
-      winterOffSeason: { en: '❄️ Winter shuttles are currently off-season (mid-Dec – late Mar).', jp: '❄️ 冬季シャトルバスは現在オフシーズンです（12月中旬〜3月下旬運行）。', zh_tr: '❄️ 冬季接駁車目前為非營運期間（約12月中旬～3月下旬運行）。', zh_si: '❄️ 冬季接驳车目前为非运营期间（约12月中旬～3月下旬运营）。', ko: '❄️ 겨울 셔틀버스는 현재 비시즌입니다 (12월 중순~3월 하순 운행).' },
-      publicOffSeason: { en: '🚍 No active routes are currently scheduled under Public Transit.', jp: '🚍 現在、一般路線バスの有効な路線はありません。', zh_tr: '🚍 目前一般路線公車尚無啟用中的路線。', zh_si: '🚍 目前一般路线公交暂无启用中的路线。', ko: '🚍 현재 일반 노선버스에 활성화된 노선이 없습니다.' },
-      switchToPublic: { en: '🚍 View Public Transit', jp: '🚍 一般路線バスを見る', zh_tr: '🚍 查看一般路線公車', zh_si: '🚍 查看一般路线公交', ko: '🚍 일반 노선버스 보기' },
-      switchToWinter: { en: '❄️ View Winter Shuttles', jp: '❄️ 冬季シャトルを見る', zh_tr: '❄️ 查看冬季接駁車', zh_si: '🚍 查看冬季接驳车', ko: '❄️ 겨울 셔틀 보기' },
-      noDepartures: { en: 'No departures found for this selection.', jp: '該当する運行便がありません。', zh_tr: '沒有找到符合條件的班次。', zh_si: '没有找到符合条件的班次。', ko: '해당 조건의 운행 정보가 없습니다.' },
-      searchPlaceholder: {
-        en: '🔍 Search stop or route (e.g. Iwappara, 清津峡, GALA)...',
-        jp: '🔍 バス停・路線を検索 (例: 岩原, 清津峡, GALA)...',
-        zh_tr: '🔍 搜尋站牌或路線 (例如: 岩原, 清津峽, GALA)...',
-        zh_si: '🔍 搜索站牌或路线 (例如: 岩原, 清津峡, GALA)...',
-        ko: '🔍 정류장 또는 노선 검색 (예: 이와하라, 키요츠쿄, GALA)...'
-      },
-      servicesNavTitle: {
-        en: 'Station Services & Town Guide',
-        jp: '駅サービス＆観光案内',
-        zh_tr: '車站服務與觀光指南',
-        zh_si: '车站服务与观光指南',
-        ko: '역 편의시설 & 관광 안내'
-      },
-      servicesNavSub: {
-        en: 'Luggage lockers, day-use onsen, taxi plans & town guide',
-        jp: 'コインロッカー・日帰り温泉・定額タクシー・周辺案内',
-        zh_tr: '置物櫃・日歸溫泉・定額計程車・周邊景點',
-        zh_si: '行李柜・日归温泉・定额出租车・周边景点',
-        ko: '물품보관함・당일 온천・정액 택시・주변 관광'
-      },
-      servicesNavBtn: {
-        en: 'View Guide',
-        jp: '案内を見る',
-        zh_tr: '查看指南',
-        zh_si: '查看指南',
-        ko: '안내 보기'
-      },
-      skiNavBtn: {
-        en: 'Ski Status & Cams',
-        jp: 'スキー場・カメラ',
-        zh_tr: '滑雪場・即時影像',
-        zh_si: '滑雪场・实时画面',
-        ko: '스키장·카메라'
-      }
-    },
-    days: {
-      'DAILY': { en: 'Daily', jp: '毎日運行', zh_tr: '每日運行', zh_si: '每日运行', ko: '매일 운행' },
-      'WEEKDAY': { en: 'Weekday', jp: '平日', zh_tr: '平日', zh_si: '平日', ko: '평일' },
-      'WEEKEND/HOLIDAY': { en: 'Weekend / Holiday', jp: '土休日', zh_tr: '週末 / 假日', zh_si: '周末 / 节假日', ko: '주말 / 공휴일' },
-      'WEEKEND_HOLIDAY': { en: 'Weekend / Holiday', jp: '土休日', zh_tr: '週末 / 假日', zh_si: '周末 / 节假日', ko: '주말 / 공휴일' },
-      'DESIGNATED_FRIDAYS_ONLY': { en: 'Designated Fridays Only', jp: '特定金曜日運行', zh_tr: '特定週五運行', zh_si: '特定周五运行', ko: '특정 금요일 운행' },
-      'WEEKEND/HOLIDAY_ONLY': { en: 'Weekend / Holiday Only', jp: '土休日のみ運行', zh_tr: '僅週末 / 假日運行', zh_si: '仅周末 / 节假日运行', ko: '주말 / 공휴일 운행' },
-      'WEEKEND_HOLIDAY_ONLY': { en: 'Weekend / Holiday Only', jp: '土休日のみ運行', zh_tr: '僅週末 / 假日運行', zh_si: '仅周末 / 节假日运行', ko: '주말 / 공휴일 운행' },
-      'DAILY_UNTIL_APR05': { en: 'Daily (until Apr 5)', jp: '毎日運行（4/5まで）', zh_tr: '每日運行（至4/5）', zh_si: '每日运行（至4/5）', ko: '매일 운행 (~4/5까지)' },
-      'NIGHT_SKI_DAYS': { en: 'Night Ski Days', jp: 'ナイター営業日', zh_tr: '夜間滑雪營業日', zh_si: '夜间滑雪营业日', ko: '야간 스키 영업일' },
-      'DAILY_RESERVATION': { en: 'Daily (Reservation Req.)', jp: '毎日運行（要予約）', zh_tr: '每日運行（需預約）', zh_si: '每日运行（需预约）', ko: '매일 운행 (예약 필수)' },
-      'DAILY_DIRECT': { en: 'Daily (Direct)', jp: '毎日運行（直行）', zh_tr: '每日運行（直達）', zh_si: '每日运行（直达）', ko: '매일 운행 (직행)' },
-      'DAILY_GUESTS_ONLY': { en: 'Daily (Hotel Guests Only)', jp: '毎日運行（宿泊者専用）', zh_tr: '每日運行（僅限房客）', zh_si: '每日运行（仅限房客）', ko: '매일 운행 (투숙객 전용)' },
-      'GUESTS_ONLY_RESERVATION': { en: 'Hotel Guests Only (Reservation)', jp: '宿泊者専用（要予約）', zh_tr: '僅限房客（需預約）', zh_si: '仅限房客（需预约）', ko: '투숙객 전용 (예약 필수)' },
-      'NIGHT_SUN_HOLIDAY': { en: 'Sun & Holidays (Night)', jp: '日曜・祝日（夜便）', zh_tr: '週日・國定假日（夜班）', zh_si: '周日・节假日（夜班）', ko: '일요일・공휴일 (야간편)' },
-      'NIGHT_SAT_SPECIAL': { en: 'Sat & Designated Days (Night)', jp: '土曜・特定日（夜便）', zh_tr: '週六・特定日（夜班）', zh_si: '周六・特定日（夜班）', ko: '토요일・특정일 (야간편)' }
-    },
-    routes: {
-      'SEIBU_CRYSTAL': { en: 'Seibu Crystal Line', jp: '西武クリスタル線', zh_tr: '西武水晶線', zh_si: '西武水晶线', ko: '세이부 크리스탈선' },
-      'CRYSTAL': { en: 'Seibu Crystal Line', jp: '西武クリスタル線', zh_tr: '西武水晶線', zh_si: '西武水晶线', ko: '세이부 크리스탈선' },
-      'R_01': { en: 'Seibu Crystal Line', jp: '西武クリスタル線', zh_tr: '西武水晶線', zh_si: '西武水晶线', ko: '세이부 크리스탈선' },
-      'KIYOTSU': { en: 'Kiyotsukyo Gorge Line', jp: '清津峡線', zh_tr: '清津峽線', zh_si: '清津峡线', ko: '키요츠쿄선' },
-      'KIYOTSUKYO': { en: 'Kiyotsukyo Gorge Line', jp: '清津峡線', zh_tr: '清津峽線', zh_si: '清津峡线', ko: '키요츠쿄선' },
-      'HAKKAISAN': { en: 'Hakkaisan Line', jp: '八海山線', zh_tr: '八海山線', zh_si: '八海山线', ko: '핫카이산선' },
-      'TOKAMACHIAEON': { en: 'Tokamachi / Aeon Line', jp: '十日町・イオン線', zh_tr: '十日町・永旺線', zh_si: '十日町・永旺线', ko: '토카마치・이온선' },
-      'TOKAMACHI_AEON': { en: 'Tokamachi / Aeon Line', jp: '十日町・イオン線', zh_tr: '十日町・永旺線', zh_si: '十日町・永旺线', ko: '토카마치・이온선' },
-      'LOOP': { en: 'Town Loop Line', jp: '町内循環線', zh_tr: '市區循環線', zh_si: '市区循环线', ko: '마을 순환선' },
-      'TOWN_LOOP': { en: 'Town Loop Line', jp: '町内循環線', zh_tr: '市區循環線', zh_si: '市区循环线', ko: '마을 순환선' },
-      'MUIKAMACHI': { en: 'Muikamachi Line', jp: '六日町線', zh_tr: '六日町線', zh_si: '六日町线', ko: '무이카마치선' },
-      'DAIGENTA': { en: 'Daigenta Canyon Line', jp: '大源太線', zh_tr: '大源太峽谷線', zh_si: '大源太峡谷线', ko: '다이겐타선' },
-      'TSUCHITARU': { en: 'Tsuchitaru Line', jp: '土樽線', zh_tr: '土樽線', zh_si: '土樽线', ko: '츠치타루선' },
-      'BLUE': { en: 'Blue Line (GALA / Yuzawa Kogen / NASPA)', jp: 'ブルーライン（GALA・湯沢高原・NASPA）', zh_tr: '藍線（GALA・湯澤高原・NASPA）', zh_si: '蓝线（GALA・汤泽高原・NASPA）', ko: '블루 라인 (GALA・유자와고겐・NASPA)' },
-      'ORANGE': { en: 'Orange Line', jp: 'オレンジライン', zh_tr: '橘線', zh_si: '橙线', ko: '오렌지 라인' },
-      'PURPLE': { en: 'Purple Line', jp: 'パープルライン', zh_tr: '紫線', zh_si: '紫线', ko: '퍼플 라인' },
-      'GREEN': { en: 'Green Line', jp: 'グリーンライン', zh_tr: '綠線', zh_si: '绿线', ko: '그린 라인' },
-      'PINK': { en: 'Pink Line', jp: 'ピンクライン', zh_tr: '粉紅線', zh_si: '粉红线', ko: '핑크 라인' },
-      'YELLOW': { en: 'Yellow Line', jp: 'イエローライン', zh_tr: '黃線', zh_si: '黄线', ko: '옐로우 라인' },
-      'RED': { en: 'Red Line', jp: 'レッドライン', zh_tr: '紅線', zh_si: '红线', ko: '레드 라인' },
-      'WHITE': { en: 'White Line', jp: 'ホワイトライン', zh_tr: '白線', zh_si: '白线', ko: '화이트 라인' },
-      'GALA_SPRING': { en: 'GALA Spring Shuttle', jp: 'GALA春便', zh_tr: 'GALA春季專車', zh_si: 'GALA春季专车', ko: 'GALA 봄 셔틀' },
-      'ISHIUCHI_DIRECT': { en: 'Ishiuchi Direct Express', jp: '石打直行便', zh_tr: '石打直達專車', zh_si: '石打直达专车', ko: '이시우치 직행' },
-      'ISHIUCHI_LOOP': { en: 'Ishiuchi Loop Shuttle', jp: '石打循環シャトル', zh_tr: '石打循環接駁車', zh_si: '石打循环接驳车', ko: '이시우치 순환 셔틀' },
-      'ISHIUCHI_NIGHT': { en: 'Ishiuchi Night Shuttle', jp: '石打ナイターシャトル', zh_tr: '石打夜間接駁車', zh_si: '石打夜间接驳车', ko: '이시우치 야간 셔틀' },
-      'DIRECT': { en: 'Direct Express Shuttle', jp: '直行便シャトル', zh_tr: '直達接駁專車', zh_si: '直达接驳专车', ko: '직행 셔틀' },
-      'NIGHT': { en: 'Night Ski Shuttle', jp: 'ナイターシャトル', zh_tr: '夜間滑雪接駁車', zh_si: '夜间滑雪接驳车', ko: '야간 스키 셔틀' },
-      'IWAHARA': { en: 'Iwappara Line', jp: '岩原線', zh_tr: '岩原線', zh_si: '岩原线', ko: '이와하라선' },
-      'IWAPPARA': { en: 'Iwappara Line', jp: '岩原線', zh_tr: '岩原線', zh_si: '岩原线', ko: '이와하라선' },
-      'IWAHARA_JOKOKU': { en: 'Iwappara / Jokoku Shuttle', jp: '岩原・上国シャトル', zh_tr: '岩原・上國接駁車', zh_si: '岩原・上国接驳车', ko: '이와하라・조코쿠 셔틀' },
-      'IWAPPARA_JOKOKU': { en: 'Iwappara / Jokoku Shuttle', jp: '岩原・上国シャトル', zh_tr: '岩原・上國接駁車', zh_si: '岩原・上国接驳车', ko: '이와하라・조코쿠 셔틀' },
-      'IWAHARA_JOUKOKU': { en: 'Iwappara / Jokoku Shuttle', jp: '岩原・上国シャトル', zh_tr: '岩原・上國接駁車', zh_si: '岩原・上国接驳车', ko: '이와하라・조코쿠 셔틀' },
-      'IWAPPARA_JOUKOKU': { en: 'Iwappara / Jokoku Shuttle', jp: '岩原・上国シャトル', zh_tr: '岩原・上國接駁車', zh_si: '岩原・上国接驳车', ko: '이와하라・조코쿠 셔틀' },
-      'IWAHARA_JOETSU_KOKUSAI': { en: 'Iwappara / Jokoku Shuttle', jp: '岩原・上国シャトル', zh_tr: '岩原・上國接駁車', zh_si: '岩原・上国接驳车', ko: '이와하라・조코쿠 셔틀' },
-      'IWAPPARA_JOETSU_KOKUSAI': { en: 'Iwappara / Jokoku Shuttle', jp: '岩原・上国シャトル', zh_tr: '岩原・上國接駁車', zh_si: '岩原・上国接驳车', ko: '이와하라・조코쿠 셔틀' },
-      'CHATEAU_SHIOZAWA': { en: 'Chateau Shiozawa Shuttle', jp: 'シャトー塩沢シャトル', zh_tr: '鹽澤城堡接駁車', zh_si: '盐泽城堡接驳车', ko: '샤토 시오자와 셔틀' },
-      'CHATEAU_SHIIOZAWA': { en: 'Chateau Shiozawa Shuttle', jp: 'シャトー塩沢シャトル', zh_tr: '鹽澤城堡接駁車', zh_si: '盐泽城堡接驳车', ko: '샤토 시오자와 셔틀' },
-      'KAGURA_LOCAL': { en: 'Kagura Local Line', jp: 'かぐら各停便', zh_tr: '神樂各站停靠便', zh_si: '神乐各站停靠便', ko: '카구라 각역정차편' },
-      'EXPRESS': { en: 'Express Shuttle', jp: '急行シャトル', zh_tr: '急行接駁專車', zh_si: '急行接驳专车', ko: '급행 셔틀' },
-      'KAGURA_EXPRESS': { en: 'Kagura Express', jp: 'かぐら急行バス', zh_tr: '神樂急行巴士', zh_si: '神乐急行巴士', ko: '카구라 급행버스' },
-      'MAIKO_HOTEL': { en: 'Maiko Hotel Shuttle', jp: '舞子高原ホテル便', zh_tr: '舞子高原飯店專車', zh_si: '舞子高原饭店专车', ko: '마이코 호텔 셔틀' },
-      'MAIKO_DIRECT': { en: 'Maiko Direct Express', jp: '舞子直行便', zh_tr: '舞子直達專車', zh_si: '舞子直达专车', ko: '마이코 직행' },
-      'MAIKO': { en: 'Maiko Direct Express', jp: '舞子直行便', zh_tr: '舞子直達專車', zh_si: '舞子直达专车', ko: '마이코 직행' },
-      'MUICA': { en: 'Muica Snow Resort Shuttle', jp: 'むいかスノーリゾート線', zh_tr: 'Muica滑雪度假村線', zh_si: 'Muica滑雪度假村线', ko: '무이카 스노우 리조트선' },
-      'KANDATSU': { en: 'Kandatsu Shuttle', jp: '神立シャトル', zh_tr: '神立接駁車', zh_si: '神立接驳车', ko: '간다츠 셔틀' },
-      'KAGURA_NAEBA': { en: 'Kagura / Naeba Express', jp: 'かぐら・苗場急行バス', zh_tr: '神樂・苗場急行巴士', zh_si: '神乐・苗场急行巴士', ko: '카구라・나에바 급행버스' },
-      'KAGURA': { en: 'Kagura Express', jp: 'かぐら急行バス', zh_tr: '神樂急行巴士', zh_si: '神乐急行巴士', ko: '카구라 급행버스' },
-      'NAEBA': { en: 'Naeba Express', jp: '苗場急行バス', zh_tr: '苗場急行巴士', zh_si: '苗场急行巴士', ko: '나에바 급행버스' },
-      'YUZAWA_NAKASATO': { en: 'Yuzawa Nakazato Shuttle', jp: '湯沢中里シャトル', zh_tr: '湯澤中里接駁車', zh_si: '汤泽中里接驳车', ko: '유자와 나카자토 셔틀' },
-      'NAKASATO': { en: 'Yuzawa Nakazato Shuttle', jp: '湯沢中里シャトル', zh_tr: '湯澤中里接駁車', zh_si: '汤泽中里接驳车', ko: '유자와 나카자토 셔틀' },
-      'YUZAWA_PARK': { en: 'Yuzawa Park Shuttle', jp: '湯沢パークシャトル', zh_tr: '湯澤公園接駁車', zh_si: '汤泽公园接驳车', ko: '유자와 파크 셔틀' },
-      'PARK': { en: 'Yuzawa Park Shuttle', jp: '湯沢パークシャトル', zh_tr: '湯澤公園接駁車', zh_si: '汤泽公园接驳车', ko: '유자와 파크 셔틀' },
-      'ISHIUCHI_MARUYAMA': { en: 'Ishiuchi Maruyama Shuttle', jp: '石打丸山シャトル', zh_tr: '石打丸山接駁車', zh_si: '石打丸山接驳车', ko: '이시우치 마루야마 셔틀' },
-      'ISHIUCHI': { en: 'Ishiuchi Maruyama Shuttle', jp: '石打丸山シャトル', zh_tr: '石打丸山接駁車', zh_si: '石打丸山接驳车', ko: '이시우치 마루야마 셔틀' },
-      'GALA': { en: 'GALA Shuttle', jp: 'GALAシャトル', zh_tr: 'GALA接駁車', zh_si: 'GALA接驳车', ko: 'GALA 셔틀' },
-      'NASPA': { en: 'NASPA Shuttle', jp: 'NASPAシャトル', zh_tr: 'NASPA接駁車', zh_si: 'NASPA接驳车', ko: 'NASPA 셔틀' },
-      'YUZAWA_KOGEN': { en: 'Yuzawa Kogen Shuttle', jp: '湯沢高原シャトル', zh_tr: '湯澤高原接駁車', zh_si: '汤泽高原接驳车', ko: '유자와 코겐 셔틀' }
-    },
-    directions: {
-      'OUTBOUND': { en: 'Outbound (From Station)', jp: '下り（越後湯沢駅発）', zh_tr: '去程（越後湯澤站發車）', zh_si: '去程（越后汤泽站发车）', ko: '하행 (유자와역발)' },
-      'INBOUND': { en: 'Inbound (To Station)', jp: '上り（越後湯沢駅行）', zh_tr: '回程（往越後湯澤站）', zh_si: '回程（往越后汤泽站）', ko: '상행 (유자와역행)' },
-      'TO_CRYSTAL': { en: 'To Seibu Crystal', jp: '西武クリスタル前行', zh_tr: '往西武水晶前', zh_si: '往西武水晶前', ko: '세이부 크리스탈행' },
-      'TO_STATION': { en: 'To Echigo-Yuzawa Station', jp: '越後湯沢駅行', zh_tr: '往越後湯澤站', zh_si: '往越后汤泽站', ko: '에치고유자와역행' },
-      'FROM_STATION': { en: 'From Echigo-Yuzawa Station', jp: '越後湯沢駅発', zh_tr: '越後湯澤站發車', zh_si: '越后汤泽站发车', ko: '에치고유자와역발' },
-      'LOOP': { en: 'Loop', jp: '循環', zh_tr: '循環', zh_si: '循环', ko: '순환' },
-      'LOOP_RETURN': { en: 'Loop Return', jp: '循環（復路）', zh_tr: '循環（回程）', zh_si: '循环（回程）', ko: '순환 (복귀)' },
-      'LOOP_OUTBOUND': { en: 'Loop (Outbound)', jp: '循環（往路）', zh_tr: '循環（去程）', zh_si: '循环（去程）', ko: '순환 (가는편)' },
-      'RETURN': { en: 'Return', jp: '復路', zh_tr: '回程', zh_si: '回程', ko: '복귀' },
-      'TO_RESORT': { en: 'To Resort', jp: 'スキー場行', zh_tr: '往滑雪場', zh_si: '往滑雪场', ko: '스키장행' },
-      'OUTBOUND_LOOP': { en: 'Outbound Loop', jp: '循環（往路）', zh_tr: '循環（去程）', zh_si: '循环（去程）', ko: '순환 (가는편)' },
-      'TO_NAEBA': { en: 'To Naeba', jp: '苗場行', zh_tr: '往苗場', zh_si: '往苗场', ko: '나에바행' },
-      'TO_HOTEL': { en: 'To Hotel', jp: 'ホテル行', zh_tr: '往飯店', zh_si: '往饭店', ko: '호텔행' },
-      'TO_JOETSU_KOKUSAI': { en: 'To Joetsu Kokusai', jp: '上越国際行', zh_tr: '往上越國際', zh_si: '往上越国际', ko: '조에츠 고쿠사이행' },
-      'TO_JOKOKU': { en: 'To Joetsu Kokusai', jp: '上越国際行', zh_tr: '往上越國際', zh_si: '往上越国际', ko: '조에츠 고쿠사이행' },
-      'TO_IWAPPARA': { en: 'To Iwappara', jp: '岩原行', zh_tr: '往岩原', zh_si: '往岩原', ko: '이와하라행' },
-      'TO_SHIOZAWA_STA': { en: 'To Shiozawa Sta.', jp: '塩沢駅行', zh_tr: '往鹽澤站', zh_si: '往盐泽站', ko: '시오자와역행' },
-      'TO_YUZAWA_STA': { en: 'To Echigo-Yuzawa Sta.', jp: '越後湯沢駅行', zh_tr: '往越後湯澤站', zh_si: '往越后汤泽站', ko: '에치고유자와역행' }
-    }
-  };
-
-  const stopLangKeys = { en: 'Stop_Name_EN', jp: 'Stop_Name_JP', zh_tr: 'Stop_Name_ZH_TR', zh_si: 'Stop_Name_ZH_SI', ko: 'Stop_Name_KO' };
-
-  const JP_HOLIDAYS = new Set([
-    '2026-10-12',
-    '2026-11-03',
-    '2026-11-23',
-    '2026-12-29', '2026-12-30', '2026-12-31',
-    '2027-01-01', '2027-01-02', '2027-01-03',
-    '2027-01-11',
-    '2027-02-11',
-    '2027-02-23',
-    '2027-03-21', '2027-03-22',
-    '2027-04-29',
-    '2027-05-03', '2027-05-04', '2027-05-05'
-  ]);
-
-  const STATION_POLE_MAP = {
-    'KAGURA_EXPRESS': { en: 'East Exit #1', jp: '東口 1番', zh_tr: '東口 1號月台', zh_si: '东口 1号站台', ko: '동쪽 출구 1번' },
-    'KAGURA_NAEBA':   { en: 'East Exit #1', jp: '東口 1番', zh_tr: '東口 1號月台', zh_si: '东口 1号站台', ko: '동쪽 출구 1번' },
-    'KAGURA':         { en: 'East Exit #1', jp: '東口 1番', zh_tr: '東口 1號月台', zh_si: '东口 1号站台', ko: '동쪽 출구 1번' },
-    'NAEBA':          { en: 'East Exit #1', jp: '東口 1番', zh_tr: '東口 1號月台', zh_si: '东口 1号站台', ko: '동쪽 출구 1번' },
-    'KIYOTSU':        { en: 'East Exit #2', jp: '東口 2番', zh_tr: '東口 2號月台', zh_si: '东口 2号站台', ko: '동쪽 출구 2번' },
-    'KIYOTSUKYO':     { en: 'East Exit #2', jp: '東口 2番', zh_tr: '東口 2號月台', zh_si: '东口 2号站台', ko: '동쪽 출구 2번' },
-    'TOKAMACHI_AEON': { en: 'East Exit #2', jp: '東口 2番', zh_tr: '東口 2號月台', zh_si: '东口 2号站台', ko: '동쪽 출구 2번' },
-    'TOKAMACHIAEON':  { en: 'East Exit #2', jp: '東口 2番', zh_tr: '東口 2號月台', zh_si: '东口 2号站台', ko: '동쪽 출구 2번' },
-    'MUIKAMACHI':     { en: 'East Exit #2', jp: '東口 2番', zh_tr: '東口 2號月台', zh_si: '东口 2号站台', ko: '동쪽 출구 2번' },
-    'HAKKAISAN':      { en: 'East Exit #2', jp: '東口 2番', zh_tr: '東口 2號月台', zh_si: '东口 2号站台', ko: '동쪽 출구 2번' },
-    'DAIGENTA':       { en: 'East Exit #3', jp: '東口 3番', zh_tr: '東口 3號月台', zh_si: '东口 3号站台', ko: '동쪽 출구 3번' },
-    'TSUCHITARU':     { en: 'East Exit #3', jp: '東口 3番', zh_tr: '東口 3號月台', zh_si: '东口 3号站台', ko: '동쪽 출구 3번' },
-    'SEIBU_CRYSTAL':  { en: 'East Exit #1', jp: '東口 1番', zh_tr: '東口 1號月台', zh_si: '东口 1号站台', ko: '동쪽 출구 1번' },
-    'CRYSTAL':        { en: 'East Exit #1', jp: '東口 1番', zh_tr: '東口 1號月台', zh_si: '东口 1号站台', ko: '동쪽 출구 1번' },
-    'R_01':           { en: 'East Exit #1', jp: '東口 1番', zh_tr: '東口 1號月台', zh_si: '东口 1号站台', ko: '동쪽 출구 1번' },
-    'KANDATSU':       { en: 'East Exit Rotary', jp: '東口 ロータリー', zh_tr: '東口 接駁專區', zh_si: '东口 接驳专区', ko: '동쪽 출구 로터리' },
-    'YUZAWA_NAKASATO':{ en: 'East Exit Rotary', jp: '東口 ロータリー', zh_tr: '東口 接駁專區', zh_si: '东口 接驳专区', ko: '동쪽 출구 로터리' },
-    'NAKASATO':       { en: 'East Exit Rotary', jp: '東口 ロータリー', zh_tr: '東口 接駁專區', zh_si: '东口 接驳专区', ko: '동쪽 출구 로터리' },
-    'YUZAWA_PARK':    { en: 'East Exit Rotary', jp: '東口 ロータリー', zh_tr: '東口 接駁專區', zh_si: '东口 接驳专区', ko: '동쪽 출구 로터리' },
-    'PARK':           { en: 'East Exit Rotary', jp: '東口 ロータリー', zh_tr: '東口 接駁專區', zh_si: '东口 接驳专区', ko: '동쪽 출구 로터리' },
-    'MAIKO':          { en: 'East Exit Rotary', jp: '東口 ロータリー', zh_tr: '東口 接駁專區', zh_si: '东口 接驳专区', ko: '동쪽 출구 로터리' },
-    'MAIKO_DIRECT':   { en: 'East Exit Rotary', jp: '東口 ロータリー', zh_tr: '東口 接駁專區', zh_si: '东口 接驳专区', ko: '동쪽 출구 로터리' },
-    'IWAPPARA':       { en: 'East Exit Rotary', jp: '東口 ロータリー', zh_tr: '東口 接駁專區', zh_si: '东口 接驳专区', ko: '동쪽 출구 로터리' },
-    'IWAHARA':        { en: 'East Exit Rotary', jp: '東口 ロータリー', zh_tr: '東口 接駁專區', zh_si: '东口 接驳专区', ko: '동쪽 출구 로터리' },
-    'BLUE':           { en: 'West Exit Rotary', jp: '西口 ロータリー', zh_tr: '西口 接駁專區', zh_si: '西口 接驳专区', ko: '서쪽 출구 로터리' },
-    'YELLOW':         { en: 'West Exit Rotary', jp: '西口 ロータリー', zh_tr: '西口 接駁專區', zh_si: '西口 接驳专区', ko: '서쪽 출구 로터리' },
-    'ORANGE':         { en: 'West Exit Rotary', jp: '西口 ロータリー', zh_tr: '西口 接駁專區', zh_si: '西口 接驳专区', ko: '서쪽 출구 로터리' },
-    'PURPLE':         { en: 'West Exit Rotary', jp: '西口 ロータリー', zh_tr: '西口 接駁專區', zh_si: '西口 接驳专区', ko: '서쪽 출구 로터리' },
-    'GREEN':          { en: 'West Exit Rotary', jp: '西口 ロータリー', zh_tr: '西口 接駁專區', zh_si: '西口 接驳专区', ko: '서쪽 출구 로터리' },
-    'GALA':           { en: 'West Exit Rotary', jp: '西口 ロータリー', zh_tr: '西口 接駁專區', zh_si: '西口 接驳专区', ko: '서쪽 출구 로터리' },
-    'NASPA':          { en: 'West Exit Rotary', jp: '西口 ロータリー', zh_tr: '西口 接駁專區', zh_si: '西口 接驳专区', ko: '서쪽 출구 로터리' },
-    'YUZAWA_KOGEN':   { en: 'West Exit Rotary', jp: '西口 ロータリー', zh_tr: '西口 接駁專區', zh_si: '西口 接驳专区', ko: '서쪽 출구 로터리' },
-    'TOWN_LOOP':      { en: 'West Exit Rotary', jp: '西口 ロータリー', zh_tr: '西口 接駁專區', zh_si: '西口 接驳专区', ko: '서쪽 출구 로터리' },
-    'LOOP':           { en: 'West Exit Rotary', jp: '西口 ロータリー', zh_tr: '西口 接駁專區', zh_si: '西口 接驳专区', ko: '서쪽 출구 로터리' }
-  };
-
-  // --- 3. CORE FUNCTIONS ---
-
-  function normalizeKey(str) {
-    if (typeof str !== 'string') return '';
-    return str.trim().toUpperCase()
-      .replace(/IWAHARA/g, 'IWAPPARA')
-      .replace(/JOUKOKU/g, 'JOKOKU')
-      .replace(/TOUKAMACHI/g, 'TOKAMACHI')
-      .replace(/[\s/&・·,._~～—–+()（）[\]【】\-]+/g, '_')
-      .replace(/^_+|_+$/g, '');
-  }
-
-  function isRouteActive(routeCode) {
-    if (!cache.routesMaster.loaded) return true;
-    const key = normalizeKey(routeCode);
-    const meta = cache.routesMaster.map[key];
-    return meta ? meta.active : true;
-  }
-
-  function getStationBay(routeCode) {
-    const key = normalizeKey(routeCode);
-    const meta = cache.routesMaster.map[key];
-    if (meta && meta.bays) {
-      const bayText = meta.bays[currentLang] || meta.bays.en || meta.bays.jp;
-      if (bayText) return bayText;
-    }
-    const poleData = STATION_POLE_MAP[key] || STATION_POLE_MAP[routeCode];
-    return poleData ? (poleData[currentLang] || poleData.en) : '';
-  }
-
-  function translateRoute(rawRoute) {
-    const key = normalizeKey(rawRoute);
-    const meta = cache.routesMaster.map[key];
-    if (meta && meta.names) {
-      const name = meta.names[currentLang] || meta.names.en || meta.names.jp;
-      if (name) return name;
-    }
-    const entry = I18N.routes[key] || I18N.routes[rawRoute];
-    return (entry && entry[currentLang]) ? entry[currentLang] : rawRoute.replace(/_/g, ' ');
-  }
-
-  function translateDirection(rawDir) {
-    const key = normalizeKey(rawDir);
-    const entry = I18N.directions[key] || I18N.directions[rawDir];
-    return (entry && entry[currentLang]) ? entry[currentLang] : rawDir.replace(/_/g, ' ');
-  }
-
-  function translateDays(rawDays) {
-    const key = normalizeKey(rawDays);
-    const entry = I18N.days[key] || I18N.days[rawDays];
-    return (entry && entry[currentLang]) ? entry[currentLang] : rawDays.replace(/_/g, ' ');
-  }
-
-  function getTodayScheduleCategory() {
-    const jstDate = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Tokyo" }));
-    const dayOfWeek = jstDate.getDay();
-    const yyyy = jstDate.getFullYear();
-    const mm = String(jstDate.getMonth() + 1).padStart(2, '0');
-    const dd = String(jstDate.getDate()).padStart(2, '0');
-    const dateStr = `${yyyy}-${mm}-${dd}`;
-
-    const isWeekend = (dayOfWeek === 0 || dayOfWeek === 6);
-    const isHoliday = JP_HOLIDAYS.has(dateStr);
-
-    return (isWeekend || isHoliday) ? 'WEEKEND' : 'WEEKDAY';
-  }
-
-  function formatCountdown(diffMins) {
-    if (diffMins <= 1) {
-      return I18N.ui.departingNow[currentLang] || I18N.ui.departingNow.en;
-    }
-    if (diffMins >= 60) {
-      const h = Math.floor(diffMins / 60);
-      const m = diffMins % 60;
-      const tmpl = I18N.ui.inHrsMins[currentLang] || I18N.ui.inHrsMins.en;
-      return tmpl.replace('{h}', h).replace('{m}', m);
-    }
-    const tmpl = I18N.ui.inMins[currentLang] || I18N.ui.inMins.en;
-    return tmpl.replace('{m}', diffMins);
-  }
-
-  function updateStaticUI() {
-    document.getElementById('appTitle').textContent = I18N.ui.title[currentLang] || I18N.ui.title.en;
-    document.getElementById('btnWinter').textContent = I18N.ui.winterBtn[currentLang] || I18N.ui.winterBtn.en;
-    document.getElementById('btnPublic').textContent = I18N.ui.publicBtn[currentLang] || I18N.ui.publicBtn.en;
-    document.getElementById('lblRoute').textContent = I18N.ui.routeLabel[currentLang] || I18N.ui.routeLabel.en;
-    document.getElementById('lblDir').textContent = I18N.ui.dirLabel[currentLang] || I18N.ui.dirLabel.en;
-    document.getElementById('lblDay').textContent = I18N.ui.dayLabel[currentLang] || I18N.ui.dayLabel.en;
-    document.getElementById('lblStop').textContent = I18N.ui.stopLabel[currentLang] || I18N.ui.stopLabel.en;
-
-    const lblDest = document.getElementById('lblDest');
-    if (lblDest && I18N.ui.destLabel) lblDest.textContent = I18N.ui.destLabel[currentLang] || I18N.ui.destLabel.en;
-
-    document.getElementById('searchInput').placeholder = I18N.ui.searchPlaceholder[currentLang] || I18N.ui.searchPlaceholder.en;
-
-    const titleEl = document.getElementById('servicesNavTitle');
-    const subEl = document.getElementById('servicesNavSub');
-    const btnEl = document.getElementById('servicesNavBtn');
-    const linkEl = document.getElementById('servicesNavBtnLink');
-
-    if (titleEl && I18N.ui.servicesNavTitle) titleEl.textContent = I18N.ui.servicesNavTitle[currentLang] || I18N.ui.servicesNavTitle.en;
-    if (subEl && I18N.ui.servicesNavSub) subEl.textContent = I18N.ui.servicesNavSub[currentLang] || I18N.ui.servicesNavSub.en;
-    if (btnEl && I18N.ui.servicesNavBtn) btnEl.textContent = I18N.ui.servicesNavBtn[currentLang] || I18N.ui.servicesNavBtn.en;
-
-    const skiBtnEl = document.getElementById('skiNavBtn');
-    const skiLinkEl = document.getElementById('skiNavBtnLink');
-    if (skiBtnEl && I18N.ui.skiNavBtn) skiBtnEl.textContent = I18N.ui.skiNavBtn[currentLang] || I18N.ui.skiNavBtn.en;
-    if (skiLinkEl) {
-      skiLinkEl.href = `https://yukiguni-kankosha.github.io/services/ski/?lang=${currentLang}`;
-    }
-    if (linkEl) {
-      linkEl.href = `https://yukiguni-kankosha.github.io/services/?lang=${currentLang}`;
-    }
-
-    safeSetItem('yuzawa_lang', currentLang);
-  }
-
-  function resolveStop(mode, routeCode, stopId) {
-    const map = cache[mode].stopsMap;
-    const rKey = normalizeKey(routeCode);
-    const sId = (stopId || '').trim();
-    const altRoute = (rKey === 'KAGURA_EXPRESS' || rKey === 'KAGURA_LOCAL') ? 'KAGURA_NAEBA' : rKey;
-    const altIdKN = sId.replace(/^KN-/, 'KG-');
-    const altIdKG = sId.replace(/^KG-/, 'KN-');
-
-    return map[`${rKey}__${sId}`] ||
-           map[`${altRoute}__${sId}`] ||
-           map[`${altRoute}__${altIdKN}`] ||
-           map[`${altRoute}__${altIdKG}`] ||
-           map[sId] ||
-           map[altIdKN] ||
-           map[altIdKG] ||
-           map[sId.replace(/^S-/, 'SC-')] ||
-           map[sId.replace(/^SC-/, 'S-')] ||
-           {};
-  }
-
-  function getRouteStopsList(mode, routeCode) {
-    const rKey = normalizeKey(routeCode);
-    const colKey = stopLangKeys[currentLang] || 'Stop_Name_EN';
-    const matching = (cache[mode].rawStops || [])
-      .filter(s => {
-        const srKey = normalizeKey(s.Route_Code || s.Route_ID || '');
-        if (srKey === rKey) return true;
-        if ((rKey === 'KAGURA_LOCAL' || rKey === 'KAGURA_EXPRESS') && srKey === 'KAGURA_NAEBA') return true;
-        return false;
-      })
-      .sort((a, b) => (parseFloat(a.Stop_Order || a.Sequence_Order || 999) - parseFloat(b.Stop_Order || b.Sequence_Order || 999)));
-
-    const seen = new Set();
-    const stops = [];
-    matching.forEach(s => {
-      const n = (s[colKey] || s.Stop_Name_EN || s.Stop_Name_JP || '').trim();
-      if (n && !seen.has(n)) {
-        seen.add(n);
-        stops.push(s);
-      }
-    });
-    return stops;
-  }
-
-  function renderRouteBanner(routeCode, lang = "en") {
-    const bannerEl = document.getElementById('routeMetaContainer');
-    if (!bannerEl) return;
-
-    const rKey = normalizeKey(routeCode);
-    const config = ROUTE_CONFIG[rKey] || ROUTE_CONFIG[routeCode];
-    const allModeStops = getRouteStopsList(currentMode, routeCode);
-    const KEY_PUBLIC_STOP_IDS = new Set([
-      'KY-03', 'KY-15', 'KY-56',
-      'SC-01', 'SC-13', 'SC-15', 'SC-23', 'SC-26',
-      'DG-01', 'DG-20', 'DG-22',
-      'GL-01', 'GL-02', 'GL-03',
-      'YM-03', 'YM-37',
-      'MA-01', 'MA-04',
-      'TT-01', 'TT-14'
-    ]);
-    const bannerStops = currentMode === 'winter'
-      ? allModeStops
-      : (allModeStops.length <= 8
-          ? allModeStops
-          : allModeStops.filter(s => KEY_PUBLIC_STOP_IDS.has((s.Stop_ID || '').trim())));
-
-    if (!config && bannerStops.length === 0 && currentMode !== 'winter') {
-      bannerEl.innerHTML = '';
-      return;
-    }
-
-    let seasonHtml = '';
-    if (currentMode === 'winter') {
-      const pLabel = I18N.ui.winterPeriodLabel[lang] || I18N.ui.winterPeriodLabel.en;
-      if (config && config.activeStart && config.activeEnd) {
-        const jstNow = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
-        let statusTag = '';
-        if (jstNow < config.activeStart) {
-          const msg = (I18N.ui.startsOn[lang] || I18N.ui.startsOn.en).replace('{d}', config.activeStart);
-          statusTag = `<span class="badge badge-warn">⏳ ${msg}</span>`;
-        } else if (jstNow > config.activeEnd) {
-          const msg = (I18N.ui.seasonEnded[lang] || I18N.ui.seasonEnded.en).replace('{d}', config.activeEnd);
-          statusTag = `<span class="badge badge-warn">❄️ ${msg}</span>`;
-        }
-        seasonHtml = `<div class="card-badges" style="margin-bottom:6px;"><span class="badge badge-info">📅 ${pLabel} ${config.activeStart} – ${config.activeEnd}</span>${statusTag}</div>`;
-      } else {
-        const genText = I18N.ui.winterPeriodGeneral[lang] || I18N.ui.winterPeriodGeneral.en;
-        seasonHtml = `<div class="card-badges" style="margin-bottom:6px;"><span class="badge badge-info">📅 ${pLabel} ${genText}</span></div>`;
-      }
-    }
-
-    const busGoBadge = (config && config.busGoUrl)
-      ? `<a class="badge badge-link" href="${config.busGoUrl}" target="_blank" rel="noopener">${I18N.ui.busGoLabel[lang] || I18N.ui.busGoLabel.en}</a>`
-      : '';
-    const badgesHtml = config
-      ? `<div class="card-badges">${config.badges.map(b => `<span class="badge ${b.includes('No') || b.includes('Weekday') ? 'badge-warn' : 'badge-info'}">${b}</span>`).join(" ")} ${busGoBadge}</div>`
-      : '';
-    const noteHtml = config
-      ? `<p class="card-disclaimer">${config.notes[lang] || config.notes.en}</p>`
-      : '';
-
-    const colKey = stopLangKeys[lang] || 'Stop_Name_EN';
-    const curStopVal = document.getElementById('stopSelect')?.value || '';
-    const curDestVal = document.getElementById('destSelect')?.value || '';
-    const stopsLabel = currentMode === 'winter'
-      ? (I18N.ui.stopsAt[lang] || I18N.ui.stopsAt.en)
-      : (I18N.ui.keyStopsLabel[lang] || I18N.ui.keyStopsLabel.en);
-    const stopsIcon = currentMode === 'winter' ? '🏔️' : '🚏';
-    const stopsHtml = bannerStops.length > 0
-      ? `<div class="route-stops-strip" style="${!config ? 'margin-top:0;padding-top:0;border-top:none;' : ''}">
-           <span class="route-stops-label">${stopsIcon} ${stopsLabel}</span>
-           ${bannerStops.map(s => {
-             const sId = (s.Stop_ID || '').trim();
-             const name = (s[colKey] || s.Stop_Name_EN || s.Stop_Name_JP || sId).trim();
-             const isSel = sId && (sId === curDestVal || sId === curStopVal);
-             return `<button type="button" class="route-stop-pill ${isSel ? 'active' : ''}" data-banner-stop="${sId}">${name}</button>`;
-           }).join('')}
-         </div>`
-      : '';
-
-    bannerEl.innerHTML = `
-      <div class="route-meta-banner">
-        ${seasonHtml}
-        ${badgesHtml}
-        ${noteHtml}
-        ${stopsHtml}
-      </div>
-    `;
-    bannerEl.onclick = (ev) => {
-      const btn = ev.target.closest('[data-banner-stop]');
-      if (!btn) return;
-      const targetId = btn.getAttribute('data-banner-stop');
-      const altId = targetId.replace(/^KG-/, 'KN-');
-      const stopSel = document.getElementById('stopSelect');
-      const destSel = document.getElementById('destSelect');
-      if (destSel) {
-        const destOpt = Array.from(destSel.options).find(o => o.value === targetId || o.value === altId);
-        if (destOpt && (!stopSel || destOpt.value !== stopSel.value)) {
-          destSel.value = destOpt.value;
-          renderTimetable();
-          return;
-        }
-      }
-      if (stopSel) {
-        const stopOpt = Array.from(stopSel.options).find(o => o.value === targetId || o.value === altId);
-        if (stopOpt) {
-          stopSel.value = stopOpt.value;
-          renderTimetable();
-        }
-      }
-    };
-  }
-
-  function formatFareBadge(routeCode, originStop, destStop) {
-    const freeText = I18N.ui.free[currentLang] || I18N.ui.free.en;
-
-    if (typeof resolveCardFare === 'function') {
-      const specialFare = resolveCardFare(routeCode, originStop, destStop);
-      if (specialFare) {
-        if (specialFare.type === 'resort') {
-          return `<span class="fare-tag paid">¥100</span> <span class="fare-tag" style="background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.35); font-size: 0.68rem;">💳 Tap/QR</span>`;
-        }
-        if (specialFare.type === 'seiriken') {
-          return `<span class="fare-tag" style="background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35);">${specialFare.text}</span>`;
-        }
-        return `<span class="fare-tag paid">${specialFare.text}</span>`;
-      }
-    }
-
-    const num = extractStopFare(destStop);
-
-    if (currentMode === 'winter') {
-      if (num !== null && num > 0) {
-        return `<span class="fare-tag paid">¥${num.toLocaleString()}</span>`;
-      }
-      return `<span class="fare-tag">${freeText}</span>`;
-    }
-
-    const isStation = /湯沢駅|六日町駅/i.test(destStop?.Stop_Name_JP || '');
-    if (isStation || num === 0) {
-      const termText = I18N.ui.terminal[currentLang] || 'Terminal';
-      return `<span class="fare-tag" style="background: rgba(148, 163, 184, 0.15); color: var(--text-muted); font-weight: 500;">${termText}</span>`;
-    }
-    if (num !== null && num > 0) {
-      const suffix = I18N.ui.toFromStation[currentLang] || '';
-      return `<span class="fare-tag paid">¥${num.toLocaleString()} <small style="font-size:0.72rem; opacity:0.85; font-weight:normal;">${suffix}</small></span>`;
-    }
-    return `<span class="fare-tag">${freeText}</span>`;
-  }
-
-  async function fetchWithFallback(...sources) {
-    const urls = sources
-      .flat()
-      .filter(url => url && typeof url === 'string' && !url.includes('PLACEHOLDER'));
-
-    for (let i = 0; i < urls.length; i++) {
-      const url = urls[i];
-      const isRemote = url.startsWith('http');
-      try {
-        const res = await fetch(url, isRemote ? { cache: 'no-cache' } : {});
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-        const text = await res.text();
-        const isHtml = text.trim().startsWith('<!DOCTYPE') || text.includes('<html');
-        if (text && text.length > 50 && !isHtml) {
-          return text;
-        }
-        throw new Error('Response is HTML or malformed CSV');
-      } catch (err) {
-        console.warn(`[Data Tier ${i + 1} Failed] ${url}: ${err.message}`);
-      }
-    }
-
-    return '';
-  }
-
-  async function loadRoutesMaster() {
-    if (cache.routesMaster.loaded) return true;
-    const csvText = await fetchWithFallback(DATA_CONFIG.routesMaster);
-    if (!csvText) {
-      console.warn('[Routes_Master] Unavailable; falling back to built-in route list.');
-      return false;
-    }
-
-    Papa.parse(csvText, {
-      header: true, skipEmptyLines: 'greedy',
-      transformHeader: h => h.trim().replace(/^\ufeff/, ''),
-      complete: (results) => {
-        (results.data || []).forEach(r => {
-          const rawCode = (r.Route_Code || '').trim();
-          if (!rawCode || /^route_?code$/i.test(rawCode)) return;
-          const activeRaw = String(r.Active ?? 'TRUE').trim().toUpperCase();
-          const isActive = activeRaw !== 'FALSE' && activeRaw !== '0' && activeRaw !== 'NO';
-          cache.routesMaster.map[normalizeKey(rawCode)] = {
-            code: rawCode,
-            active: isActive,
-            season: (r.Season || '').trim().toUpperCase(),
-            bays: {
-              jp: (r.Station_Bay_JP || '').trim(),
-              en: (r.Station_Bay_EN || '').trim(),
-              zh_tr: (r.Station_Bay_ZH_TR || '').trim(),
-              zh_si: (r.Station_Bay_ZH_SI || '').trim(),
-              ko: (r.Station_Bay_KO || '').trim()
-            },
-            names: {
-              jp: (r.Name_JP || '').trim(),
-              en: (r.Name_EN || '').trim(),
-              zh_tr: (r.Name_ZH_TR || '').trim(),
-              zh_si: (r.Name_ZH_SI || '').trim(),
-              ko: (r.Name_KO || '').trim()
-            }
-          };
-        });
-        cache.routesMaster.loaded = Object.keys(cache.routesMaster.map).length > 0;
-      }
-    });
-    return cache.routesMaster.loaded;
-  }
-
-  async function loadDataForMode(mode) {
-    if (cache[mode].loaded) return true;
-
-    if (typeof Papa === 'undefined') {
-      console.error('PapaParse library failed to load.');
-      return false;
-    }
-
-    const stopsSources = DATA_CONFIG[mode].stops;
-    const schedSources = DATA_CONFIG[mode].schedules;
-
-    const [stopsRes, schedRes] = await Promise.all([
-      fetchWithFallback(stopsSources),
-      fetchWithFallback(schedSources),
-      loadRoutesMaster()
-    ]);
-
-    if (!stopsRes || !schedRes) {
-      console.error(`[Load Failed] Missing CSV data for mode: ${mode}`);
-      return false;
-    }
-
-    Papa.parse(stopsRes, {
-      header: true, skipEmptyLines: 'greedy',
-      transformHeader: h => h.trim().replace(/^\ufeff/, ''),
-      complete: (results) => {
-        cache[mode].rawStops = (results.data || []).filter(row => {
-          const sId = (row.Stop_ID || row.stop_id || '').trim();
-          return sId && !/^stop_?id$/i.test(sId);
-        });
-
-        cache[mode].rawStops.forEach(row => {
-          const sId = (row.Stop_ID || row.stop_id || '').trim();
-          const rCode = normalizeKey(row.Route_Code || row.Route_ID || '');
-          if (sId) {
-            if (!cache[mode].stopsMap[sId]) cache[mode].stopsMap[sId] = row;
-            if (rCode) cache[mode].stopsMap[`${rCode}__${sId}`] = row;
-          }
-        });
-      }
-    });
-
-    Papa.parse(schedRes, {
-      header: true, skipEmptyLines: 'greedy',
-      transformHeader: h => h.trim().replace(/^\ufeff/, ''),
-      complete: (results) => {
-        cache[mode].schedules = (results.data || [])
-          .filter(r => {
-            const rc = (r.Route_Code || r.Route_ID || '').trim();
-            const dt = (r.Departure_Time || '').trim();
-            const isHeader = /^route_?(code|id)$/i.test(rc) || /^departure_?time$/i.test(dt);
-            return rc && dt && !isHeader;
-          })
-          .map(r => ({
-            scheduleId: (r.Schedule_ID || '').trim(),
-            routeCode: (r.Route_Code || r.Route_ID || '').trim(),
-            stopId: (r.Stop_ID || '').trim(),
-            tripNumber: (r.Trip_Number || '').trim(),
-            direction: (r.Direction || '').trim(),
-            operatingDays: (r.Operating_Days || 'Daily').trim(),
-            departureTime: (r.Departure_Time || '').trim()
-          }));
-      }
-    });
-
-    const hasData = cache[mode].schedules.length > 0;
-    cache[mode].loaded = hasData;
-    return hasData;
-  }
-
-  async function switchMode(mode) {
-    currentMode = mode;
-    window.location.hash = `#${mode}`;
-    
-    document.getElementById('btnWinter').classList.toggle('active', mode === 'winter');
-    document.getElementById('btnPublic').classList.toggle('active', mode === 'public');
-    
-    const hakkaisanEl = document.getElementById('hakkaisanAlert');
-    const winterEl = document.getElementById('winterAlert');
-    const isHakkaisanDismissed = safeGetItem('hakkaisanAlert_dismissed') === 'true';
-    const isWinterDismissed = safeGetItem('winterAlert_dismissed') === 'true';
-
-    if (hakkaisanEl) {
-      hakkaisanEl.style.display = (mode === 'public' && !isHakkaisanDismissed) ? 'flex' : 'none';
-    }
-    if (winterEl) {
-      winterEl.style.display = 'none';
-    }
-
-    document.getElementById('searchInput').value = '';
-    document.getElementById('clearSearch').style.display = 'none';
-    document.getElementById('searchDropdown').style.display = 'none';
-    const heroEl = document.getElementById('nextBusHeroContainer');
-    if (heroEl) heroEl.innerHTML = '';
-    document.getElementById('scheduleContainer').innerHTML = `<div class="notice">${I18N.ui.loading[currentLang] || I18N.ui.loading.en}</div>`;
-    
-    const ok = await loadDataForMode(mode);
-    if (mode !== currentMode) return;
-
-    if (!ok) {
-      document.getElementById('scheduleContainer').innerHTML = `<div class="notice">⚠️ Unable to load timetable data. Please check your connection and try again.</div>`;
-      return;
-    }
-    populateRoutes();
-  }
-
-
-  const ROUTE_PRIORITY_ORDER = {
-    winter: [
-      'BLUE', 'ORANGE', 'KAGURA_EXPRESS', 'KAGURA_LOCAL', 'KANDATSU',
-      'ISHIUCHI_DIRECT', 'IWAHARA', 'IWAHARA_JOKOKU',
-      'MAIKO_DIRECT', 'MAIKO_HOTEL', 'NAKASATO',
-      'ISHIUCHI_NIGHT', 'CHATEAU_SHIOZAWA', 'MUICA'
-    ],
-    public: [
-      'KIYOTSUKYO', 'SEIBU_CRYSTAL', 'GALA_SPRING',
-      'DAIGENTA', 'MAIKO', 'TSUCHITARU', 'TOKAMACHIAEON'
-    ]
-  };
-
-  const SKI_RESORT_QUICK_PICKS = [
+  // Evergreen directory: zero hard-coded opening dates or temporary closure states.
+  // Coordinates & approx. mid-mountain elevation (m) are for Open-Meteo model queries only.
+  const RESORTS = [
     {
-      id: 'kogen',
-      routes: ['BLUE', 'ORANGE'],
-      destStops: ['BL-07', 'OL-05'],
-      labels: { en: 'Yuzawa Kogen', jp: '湯沢高原', zh_tr: '湯澤高原', zh_si: '汤泽高原', ko: '유자와 고겐' }
+      code: 'YUZAWA_KOGEN',
+      area: 'yuzawa',
+      lat: 36.936, lon: 138.800, elev: 840,
+      names: { en: 'Yuzawa Kogen', jp: '湯沢高原スキー場', zh_tr: '湯澤高原滑雪場', zh_si: '汤泽高原滑雪场', ko: '유자와 고겐 스키장' },
+      statusUrl: 'https://www.yuzawakogen.com/',
+      camUrl: 'https://www.yuzawakogen.com/live_camera/',
+      notes: {
+        en: 'Walking distance from West Exit. Ropeway sightseeing & slopes — verify daily ops before heading out.',
+        jp: '西口から徒歩圏内。ロープウェイ観光営業・滑走状況は当日の公式情報をご確認ください。',
+        zh_tr: '西口步行可達。纜車觀光與雪道開放情形請以當日官方公告為準。',
+        zh_si: '西口步行可达。缆车观光与雪道开放情况请以当日官方公告为准。',
+        ko: '서쪽 출구 도보 거리. 로프웨이 관광 운행 및 슬로프 현황을 당일 공식 페이지에서 확인하세요.'
+      }
     },
     {
-      id: 'gala',
-      routes: ['BLUE', 'ORANGE'],
-      destStops: ['BL-09', 'OL-07'],
-      labels: { en: 'GALA Yuzawa', jp: 'GALA湯沢', zh_tr: 'GALA湯澤', zh_si: 'GALA汤泽', ko: 'GALA 유자와' }
+      code: 'ISHIUCHI',
+      area: 'minami',
+      lat: 36.989, lon: 138.804, elev: 600,
+      names: { en: 'Ishiuchi Maruyama', jp: '石打丸山スキー場', zh_tr: '石打丸山滑雪場', zh_si: '石打丸山滑雪场', ko: '이시우치 마루야마' },
+      statusUrl: 'https://ishiuchi.or.jp/winter/',
+      camUrl: 'https://ishiuchi.or.jp/winter/livecamera/',
+      notes: {
+        en: 'Minamiuonuma (not on Yuzawa Town Board). Check official page for Sunrise Express gondola & slope status.',
+        jp: '南魚沼市（湯沢町公式一覧の対象外）。サンライズエクスプレス観光営業・滑走状況は公式サイトでご確認ください。',
+        zh_tr: '位於南魚沼市（不含於湯澤町一覽表）。請至官網確認觀光纜車與雪道開放情形。',
+        zh_si: '位于南鱼沼市（不含于汤泽町一览表）。请至官网确认观光缆车与雪道开放情况。',
+        ko: '미나미우오누마시 소재(유자와정 현황판 제외). 곤돌라 관광 및 슬로프 현황은 공식 사이트에서 확인하세요.'
+      }
     },
     {
-      id: 'naeba',
-      routes: ['KAGURA_EXPRESS', 'KAGURA_LOCAL'],
-      destStops: ['KN-08', 'KG-08', 'KG-06'],
-      labels: { en: 'Naeba (Paid Bus)', jp: '苗場（路線バス）', zh_tr: '苗場（路線巴士）', zh_si: '苗场（路线公交）', ko: '나에바 (노선버스)' }
+      code: 'GALA',
+      area: 'yuzawa',
+      lat: 36.950, lon: 138.799, elev: 800,
+      names: { en: 'GALA Yuzawa', jp: 'GALA湯沢スキー場', zh_tr: 'GALA湯澤滑雪場', zh_si: 'GALA汤泽滑雪场', ko: 'GALA 유자와' },
+      statusUrl: 'https://gala.co.jp/winter/',
+      camUrl: 'https://gala.co.jp/livecam/',
+      notes: {
+        en: 'Direct Shinkansen station access. Check live slope camera and official opening/lift status.',
+        jp: 'ガーラ湯沢駅直結。ライブカメラおよび公式ホームページで営業・運行状況をご確認ください。',
+        zh_tr: '新幹線車站直達。請透過即時影像與官網確認開放與纜車運行狀況。',
+        zh_si: '新干线车站直达。请通过实时画面与官网确认开放与缆车运行状况。',
+        ko: '신칸센 역 직결. 라이브 카메라와 공식 사이트에서 영업 및 리프트 운행 현황을 확인하세요.'
+      }
     },
     {
-      id: 'kagura',
-      routes: ['KAGURA_EXPRESS', 'KAGURA_LOCAL'],
-      destStops: ['KN-02', 'KN-05', 'KG-02', 'KG-05'],
-      labels: { en: 'Kagura / Tashiro', jp: 'かぐら・田代', zh_tr: '神樂 / 田代', zh_si: '神乐 / 田代', ko: '카구라·타시로' }
+      code: 'KAGURA',
+      area: 'yuzawa',
+      lat: 36.865, lon: 138.780, elev: 1350,
+      names: { en: 'Kagura / Tashiro', jp: 'かぐらスキー場（みつまた・田代）', zh_tr: '神樂滑雪場（三俣・田代）', zh_si: '神乐滑雪场（三俣・田代）', ko: '카구라 스키장 (미쓰마타·다시로)' },
+      statusUrl: 'https://www.princehotels.co.jp/ski/kagura/winter/coursemap/',
+      camUrl: 'https://www.princehotels.co.jp/ski/kagura/livecamera/',
+      notes: {
+        en: 'Paid Minami Echigo bus from East Exit #1. Verify both Mitsumata & Tashiro stations before boarding.',
+        jp: '東口1番のりば発の有料路線バスでアクセス。みつまた・田代両エリアの営業状況を乗車前にご確認ください。',
+        zh_tr: '從東口1號月台搭付費公車前往。乘車前請確認三俣與田代兩區開放狀況。',
+        zh_si: '从东口1号站台搭付费公交前往。乘车前请确认三俣与田代两区开放状况。',
+        ko: '동쪽 출구 1번 승강장 유료 노선버스 이용. 탑승 전 미쓰마타·다시로 양 구역 현황을 확인하세요.'
+      }
     },
     {
-      id: 'naspa',
-      routes: ['BLUE', 'ORANGE'],
-      destStops: ['BL-01', 'OL-01'],
-      labels: { en: 'NASPA', jp: 'NASPA', zh_tr: 'NASPA', zh_si: 'NASPA', ko: 'NASPA' }
+      code: 'NAEBA',
+      area: 'yuzawa',
+      lat: 36.791, lon: 138.785, elev: 1300,
+      names: { en: 'Naeba Ski Resort', jp: '苗場スキー場', zh_tr: '苗場滑雪場', zh_si: '苗场滑雪场', ko: '나에바 스키장' },
+      statusUrl: 'https://www.princehotels.co.jp/ski/naeba/informations/liftgerendejpn/',
+      camUrl: 'https://www.princehotels.co.jp/ski/naeba/livecamera/',
+      notes: {
+        en: 'Paid Minami Echigo bus from East Exit #1. Check gondola, Dragondola & lift status before departing.',
+        jp: '東口1番のりば発の有料路線バスでアクセス。ゴンドラ・ドラゴンドラ・リフト運行状況をご確認ください。',
+        zh_tr: '從東口1號月台搭付費公車前往。出發前請確認廂型纜車、龍纜車與吊椅運行狀況。',
+        zh_si: '从东口1号站台搭付费公交前往。出发前请确认厢型缆车、龙缆车与吊椅运行状况。',
+        ko: '동쪽 출구 1번 승강장 유료 노선버스 이용. 출발 전 곤돌라·드래곤돌라·리프트 운행을 확인하세요.'
+      }
     },
     {
-      id: 'kandatsu',
-      routes: ['KANDATSU'],
-      destStops: ['KD-02'],
-      labels: { en: 'Kandatsu', jp: '神立', zh_tr: '神立', zh_si: '神立', ko: '간다쓰' }
+      code: 'KANDATSU',
+      area: 'yuzawa',
+      lat: 36.905, lon: 138.818, elev: 730,
+      names: { en: 'Kandatsu Snow Resort', jp: '神立スノーリゾート', zh_tr: '神立滑雪度假村', zh_si: '神立滑雪度假村', ko: '간다쓰 스노 리조트' },
+      statusUrl: 'https://www.kandatsu.com/course-guide/',
+      camUrl: 'https://www.kandatsu.com/live-skislope/',
+      notes: {
+        en: 'Free shuttle from East Exit #5. Popular for night skiing when open — check live slope cam.',
+        jp: '東口5番のりば発の無料シャトルバスあり。滑走可否・ナイター有無は公式情報・ライブカメラでご確認ください。',
+        zh_tr: '東口5號月台有免費接駁車。開放與夜滑情形請查看官網及即時影像。',
+        zh_si: '东口5号站台有免费接驳车。开放与夜滑情况请查看官网及实时画面。',
+        ko: '동쪽 출구 5번 승강장 무료 셔틀 운행. 슬로프 및 야간 스키 여부는 라이브 카메라로 확인하세요.'
+      }
     },
     {
-      id: 'ishiuchi',
-      routes: ['ISHIUCHI_DIRECT', 'BLUE', 'ORANGE'],
-      destStops: ['IM-01', 'BL-10', 'OL-08'],
-      labels: { en: 'Ishiuchi Maruyama', jp: '石打丸山', zh_tr: '石打丸山', zh_si: '石打丸山', ko: '이시우치 마루야마' }
+      code: 'NASPA',
+      area: 'yuzawa',
+      lat: 36.929, lon: 138.804, elev: 560,
+      names: { en: 'NASPA Ski Garden', jp: 'NASPAスキーガーデン', zh_tr: 'NASPA 滑雪花園', zh_si: 'NASPA 滑雪花园', ko: 'NASPA 스키 가든' },
+      statusUrl: 'https://www.naspa.co.jp/ski/',
+      camUrl: '',
+      notes: {
+        en: 'Skiers only (no snowboards). Free shuttle from West Exit when operating.',
+        jp: 'スキー専用ゲレンデ（スノーボード不可）。運行時は西口から無料シャトルバスあり。',
+        zh_tr: '僅限雙板滑雪（不可單板）。營業期間西口提供免費接駁車。',
+        zh_si: '仅限双板滑雪（不可单板）。营业期间西口提供免费接驳车。',
+        ko: '스키 전용 슬로프 (스노보드 불가). 운영 시 서쪽 출구에서 무료 셔틀 운행.'
+      }
     },
     {
-      id: 'iwappara',
-      routes: ['IWAHARA', 'IWAHARA_JOKOKU'],
-      destStops: ['IW-02', 'IW-03'],
-      labels: { en: 'Iwappara', jp: '岩原', zh_tr: '岩原', zh_si: '岩原', ko: '이와파라' }
+      code: 'MAIKO',
+      area: 'minami',
+      lat: 37.008, lon: 138.836, elev: 600,
+      names: { en: 'Maiko Snow Resort', jp: '舞子スノーリゾート', zh_tr: '舞子滑雪度假村', zh_si: '舞子滑雪度假村', ko: '마이코 스노 리조트' },
+      statusUrl: 'https://www.maiko-resort.com/winter/gelande.html',
+      camUrl: '',
+      notes: {
+        en: 'Minamiuonuma (not on Yuzawa Town Board). Official slope guide shows temp, snow depth, wind & lift status.',
+        jp: '南魚沼市（湯沢町公式一覧の対象外）。公式ゲレンデガイドで気温・積雪量・風速・リフト運行状況を確認できます。',
+        zh_tr: '位於南魚沼市（不含於湯澤町一覽表）。可於官網查詢氣溫、積雪、風速與纜車狀況。',
+        zh_si: '位于南鱼沼市（不含于汤泽町一览表）。可在官网查询气温、积雪、风速与缆车状况。',
+        ko: '미나미우오누마시 소재(유자와정 현황판 제외). 공식 가이드에서 기온·적설·풍속·리프트 현황을 확인하세요.'
+      }
     },
     {
-      id: 'maiko',
-      routes: ['MAIKO_DIRECT', 'MAIKO_HOTEL'],
-      destStops: ['MK-05', 'MK-04'],
-      labels: { en: 'Maiko', jp: '舞子', zh_tr: '舞子', zh_si: '舞子', ko: '마이코' }
+      code: 'IWAPPARA',
+      area: 'yuzawa',
+      lat: 36.924, lon: 138.840, elev: 690,
+      names: { en: 'Iwappara Ski Resort', jp: '岩原スキー場', zh_tr: '岩原滑雪場', zh_si: '岩原滑雪场', ko: '이와하라 스키장' },
+      statusUrl: 'https://iwa-ppara.com/gelande/',
+      camUrl: 'https://www.youtube.com/@iwapparachannel/live',
+      notes: {
+        en: 'Wide beginner-friendly slopes with an official YouTube live stream channel.',
+        jp: '初心者にも人気のワイドバーン。公式YouTubeライブカメラで現地映像を確認できます。',
+        zh_tr: '適合初學者的寬闊雪道，提供官方 YouTube 即時影像。',
+        zh_si: '适合初学者的宽阔雪道，提供官方 YouTube 实时画面。',
+        ko: '초보자에게 인기 있는 넓은 슬로프와 공식 YouTube 라이브 스트리밍 제공.'
+      }
     },
     {
-      id: 'nakasato',
-      routes: ['NAKASATO'],
-      destStops: ['NK-02'],
-      labels: { en: 'Yuzawa Nakasato', jp: '湯沢中里', zh_tr: '湯澤中里', zh_si: '汤泽中里', ko: '유자와 나카사토' }
+      code: 'NAKAZATO',
+      area: 'yuzawa',
+      lat: 36.885, lon: 138.845, elev: 580,
+      names: { en: 'Yuzawa Nakazato', jp: '湯沢中里スノーリゾート', zh_tr: '湯澤中里滑雪場', zh_si: '汤泽中里滑雪场', ko: '유자와 나카사토' },
+      statusUrl: 'https://www.yuzawa-nakazato.com/',
+      camUrl: '',
+      notes: {
+        en: 'Family-friendly slopes right outside Echigo-Nakazato Station on the JR Joetsu Line.',
+        jp: 'JR上越線・越後中里駅直結のファミリー向けゲレンデ。',
+        zh_tr: 'JR上越線越後中里站直達，適合親子同遊。',
+        zh_si: 'JR上越线越后中里站直达，适合亲子同游。',
+        ko: 'JR 조에쓰선 에치고나카자토역 직결 가족 친화형 스키장.'
+      }
+    },
+    {
+      code: 'YUZAWA_PARK',
+      area: 'yuzawa',
+      lat: 36.893, lon: 138.826, elev: 545,
+      names: { en: 'Yuzawa Park Ski Resort', jp: '湯沢パークスキー場', zh_tr: '湯澤公園滑雪場', zh_si: '汤泽公园滑雪场', ko: '유자와 파크 스키장' },
+      statusUrl: 'https://www.park-resort.com/ski/course/',
+      camUrl: '',
+      notes: {
+        en: 'Compact resort with kids park & terrain park. Check official course page or Yuzawa Town Board.',
+        jp: 'キッズパーク・パークアイテム充実のコンパクトゲレンデ。公式または湯沢町一覧でご確認ください。',
+        zh_tr: '設有兒童雪地樂園與地形公園的中小型雪場，請查看官網或湯澤町一覽表。',
+        zh_si: '设有儿童雪地乐园与地形公园的中小型雪场，请查看官网或汤泽町一览表。',
+        ko: '키즈파크와 지형 파크가 있는 아담한 스키장. 공식 페이지 또는 유자와정 현황판에서 확인하세요.'
+      }
+    },
+    {
+      code: 'SNOWWOOD',
+      area: 'yuzawa',
+      lat: 36.889, lon: 138.836, elev: 580,
+      names: { en: 'Nakazato Snow Wood', jp: '中里スノーウッドスキー場', zh_tr: '中里 Snow Wood 滑雪場', zh_si: '中里 Snow Wood 滑雪场', ko: '나카자토 스노우드' },
+      statusUrl: 'https://www.angel-g.co.jp/snowinformation/ski_guide/',
+      camUrl: '',
+      notes: {
+        en: 'Slope directly in front of Hotel Angel Grandia. Check hotel ski guide or Yuzawa Town Board.',
+        jp: 'エンゼルグランディア越後中里の目の前。ホテル公式ガイドまたは湯沢町一覧でご確認ください。',
+        zh_tr: '位於 Angel Grandia 飯店正前方，請查看飯店滑雪指南或湯澤町一覽表。',
+        zh_si: '位于 Angel Grandia 饭店正前方，请查看饭店滑雪指南或汤泽町一览表。',
+        ko: '엔젤 그란디아 호텔 바로 앞 슬로프. 호텔 스키 가이드 또는 유자와정 현황판에서 확인하세요.'
+      }
+    },
+    {
+      code: 'IPPONSUGI',
+      area: 'yuzawa',
+      lat: 36.939, lon: 138.805, elev: 390,
+      names: { en: 'Ipponsugi Snow Park', jp: '一本杉スノーパーク', zh_tr: '一本杉雪地樂園', zh_si: '一本杉雪地乐园', ko: '잇폰스기 스노파크' },
+      statusUrl: 'https://www.ipponsugi.net/',
+      camUrl: '',
+      notes: {
+        en: 'Gentle snow-play & beginner slope near central Yuzawa town. Check official site for opening.',
+        jp: '温泉街近くの緩斜面・雪遊び向けパーク。営業状況は公式サイトまたは湯沢町一覧でご確認ください。',
+        zh_tr: '位於溫泉街附近的緩坡與雪地遊樂場，開放狀況請確認官網或湯澤町一覽表。',
+        zh_si: '位于温泉街附近的缓坡与雪地游乐场，开放状况请确认官网或汤泽町一览表。',
+        ko: '온천가 인근의 완만한 눈놀이·초급 슬로프. 운영 여부는 공식 사이트나 유자와정 현황판을 확인하세요.'
+      }
+    },
+    {
+      code: 'JOETSU_KOKUSAI',
+      area: 'minami',
+      lat: 37.058, lon: 138.867, elev: 650,
+      names: { en: 'Joetsu Kokusai', jp: '上越国際スキー場', zh_tr: '上越國際滑雪場', zh_si: '上越国际滑雪场', ko: '조에쓰 고쿠사이' },
+      statusUrl: 'https://jkokusai.co.jp/ski/gelande/',
+      camUrl: '',
+      notes: {
+        en: 'Large 4-zone resort right outside Joetsu Kokusai Ski-jo-mae Station (JR Joetsu Line).',
+        jp: 'JR上越線「上越国際スキー場前駅」直結のビッグゲレンデ。最新状況は公式コンディションページをご確認ください。',
+        zh_tr: 'JR上越線上越國際滑雪場前站直達的大型雪場，請查看官方雪況頁面。',
+        zh_si: 'JR上越线上越国际滑雪场前站直达的大型雪场，请查看官方雪况页面。',
+        ko: 'JR 조에쓰선 조에쓰고쿠사이스키조마에역 직결 대형 스키장. 공식 컨디션 페이지를 확인하세요.'
+      }
+    },
+    {
+      code: 'HAKKAISAN',
+      area: 'minami',
+      lat: 37.110, lon: 138.940, elev: 800,
+      names: { en: 'Muikamachi Hakkaisan', jp: '六日町八海山スキー場', zh_tr: '六日町八海山滑雪場', zh_si: '六日町八海山滑雪场', ko: '무이카마치 핫카이산' },
+      statusUrl: 'https://www.princehotels.co.jp/amuse/hakkaisan/',
+      camUrl: 'https://www.youtube.com/@hakkai39',
+      notes: {
+        en: 'Steep ropeway-served terrain & official YouTube live stream channel in Muikamachi.',
+        jp: 'ロープウェイで行く本格派ゲレンデ。公式YouTubeチャンネルでライブカメラ映像も配信中。',
+        zh_tr: '搭纜車直達的進階雪場，官方 YouTube 頻道提供即時影像。',
+        zh_si: '搭缆车直达的进阶雪场，官方 YouTube 频道提供实时画面。',
+        ko: '로프웨이로 이동하는 상급자 인기 스키장. 공식 YouTube 채널에서 라이브 영상 제공.'
+      }
+    },
+    {
+      code: 'MUICA',
+      area: 'minami',
+      lat: 37.068, lon: 138.852, elev: 520,
+      names: { en: 'Muica Snow Resort', jp: 'ムイカスノーリゾート', zh_tr: 'Muica 滑雪度假村', zh_si: 'Muica 滑雪度假村', ko: '무이카 스노 리조트' },
+      statusUrl: 'https://www.muikamachi.com/ski/',
+      camUrl: '',
+      notes: {
+        en: 'Wide panoramic slope near Muikamachi IC / free weekend shuttle from Muikamachi Station.',
+        jp: '六日町ICから車5分。絶景のワイドゲレンデ。営業・積雪状況は公式サイトでご確認ください。',
+        zh_tr: '鄰近六日町交流道的寬闊景觀雪道，營業與積雪狀況請至官網確認。',
+        zh_si: '邻近六日町高速口的宽阔景观雪道，营业与积雪状况请至官网确认。',
+        ko: '무이카마치 IC 인근의 탁 트인 전망 슬로프. 운영 및 적설 현황은 공식 사이트에서 확인하세요.'
+      }
+    },
+    {
+      code: 'HAKKAISANROKU',
+      area: 'minami',
+      lat: 37.136, lon: 138.947, elev: 450,
+      names: { en: 'Hakkaisanroku', jp: '八海山麓スキー場', zh_tr: '八海山麓滑雪場', zh_si: '八海山麓滑雪场', ko: '핫카이산로쿠' },
+      statusUrl: 'https://hakkai36.com/gelande_info/',
+      camUrl: '',
+      notes: {
+        en: 'Community-friendly slopes & sledding zone near Urasa / Muikamachi area.',
+        jp: 'そり専用ゲレンデや初心者向けコースのあるローカルスキー場。最新状況は公式サイトをご確認ください。',
+        zh_tr: '設有雪橇區與初學者雪道的社區型雪場，最新狀況請至官網確認。',
+        zh_si: '设有雪橇区与初学者雪道的社区型雪场，最新状况请至官网确认。',
+        ko: '썰매 전용 구역과 초급 코스를 갖춘 지역 스키장. 최신 현황은 공식 사이트를 확인하세요.'
+      }
+    },
+    {
+      code: 'CHATEAU_SHIOZAWA',
+      area: 'minami',
+      lat: 37.043, lon: 138.864, elev: 440,
+      names: { en: 'Chateau Shiozawa', jp: 'シャトー塩沢スキー場', zh_tr: 'Chateau 鹽澤滑雪場', zh_si: 'Chateau 盐泽滑雪场', ko: '샤토 시오자와' },
+      statusUrl: 'https://chateau-shiozawa.jp/',
+      camUrl: '',
+      notes: {
+        en: 'Relaxed gentle slopes popular with families & beginners in Shiozawa.',
+        jp: '緩斜面が中心のファミリー・初心者向けゲレンデ。最新状況は公式サイトでご確認ください。',
+        zh_tr: '以緩坡為主、適合親子與初學者的雪場，最新狀況請至官網確認。',
+        zh_si: '以缓坡为主、适合亲子与初学者的雪场，最新状况请至官网确认。',
+        ko: '완만한 사면 위주의 가족·초급자 친화형 스키장. 최신 현황은 공식 사이트에서 확인하세요.'
+      }
     }
   ];
 
-  const PUBLIC_DEST_QUICK_PICKS = [
-    {
-      id: 'pub_kiyotsu',
-      routes: ['KIYOTSUKYO'],
-      destStops: ['KY-15', 'KY-56'],
-      labels: { en: 'Kiyotsukyo Gorge', jp: '清津峡', zh_tr: '清津峽', zh_si: '清津峡', ko: '키요츠쿄' }
-    },
-    {
-      id: 'pub_naeba',
-      routes: ['SEIBU_CRYSTAL'],
-      destStops: ['SC-23', 'SC-15'],
-      labels: { en: 'Naeba / Kagura', jp: '苗場・かぐら', zh_tr: '苗場・神樂', zh_si: '苗场・神乐', ko: '나에바·카구라' }
-    },
-    {
-      id: 'pub_daigenta',
-      routes: ['DAIGENTA'],
-      destStops: ['DG-22', 'DG-20'],
-      labels: { en: 'Daigenta Canyon', jp: '大源太キャニオン', zh_tr: '大源太峽谷', zh_si: '大源太峡谷', ko: '다이겐타 캐니언' }
-    },
-    {
-      id: 'pub_gala',
-      routes: ['GALA_SPRING'],
-      destStops: ['GL-01'],
-      labels: { en: 'GALA Yuzawa', jp: 'GALA湯沢', zh_tr: 'GALA湯澤', zh_si: 'GALA汤泽', ko: 'GALA 유자와' }
-    },
-    {
-      id: 'pub_maiko',
-      routes: ['MAIKO'],
-      destStops: ['YM-37'],
-      labels: { en: 'Maiko / Muikamachi', jp: '舞子・六日町', zh_tr: '舞子・六日町', zh_si: '舞子・六日町', ko: '마이코·무이카마치' }
-    },
-    {
-      id: 'pub_aeon',
-      routes: ['TOKAMACHIAEON'],
-      destStops: ['MA-04'],
-      labels: { en: 'Aeon Muikamachi', jp: 'イオン六日町', zh_tr: 'AEON 六日町', zh_si: 'AEON 六日町', ko: '이온 무이카마치' }
-    },
-    {
-      id: 'pub_tsuchitaru',
-      routes: ['TSUCHITARU'],
-      destStops: ['TT-14'],
-      labels: { en: 'Tsuchitaru', jp: '土樽・旭原', zh_tr: '土樽・旭原', zh_si: '土樽・旭原', ko: '쓰치타루' }
-    }
+  // Verified from Yuzawa DMO printed notice: 2027 冬花火 全体スケジュール
+  const FIREWORKS = [
+    { date: { en: 'Dec 31, 2026 (Thu)', jp: '12月31日 (木)', zh_tr: '12月31日 (四)', zh_si: '12月31日 (四)', ko: '12월 31일 (목)' },
+      time: { en: '22:00–', jp: '22:00〜', zh_tr: '22:00起', zh_si: '22:00起', ko: '22:00~' },
+      resort: { en: 'NASPA Ski Garden', jp: 'NASPAスキーガーデン', zh_tr: 'NASPA 滑雪花園', zh_si: 'NASPA 滑雪花园', ko: 'NASPA 스키 가든' } },
+    { date: { en: 'Jan 1, 2027 (Fri)', jp: '1月1日 (金)', zh_tr: '1月1日 (五)', zh_si: '1月1日 (五)', ko: '1월 1일 (금)' },
+      time: { en: '17:00–', jp: '17:00〜', zh_tr: '17:00起', zh_si: '17:00起', ko: '17:00~' },
+      resort: { en: 'Yuzawa Nakazato', jp: '湯沢中里スノーリゾート', zh_tr: '湯澤中里滑雪場', zh_si: '汤泽中里滑雪场', ko: '유자와 나카사토' } },
+    { date: { en: 'Jan 1, 2027 (Fri)', jp: '1月1日 (金)', zh_tr: '1月1日 (五)', zh_si: '1月1日 (五)', ko: '1월 1일 (금)' },
+      time: { en: '19:00–', jp: '19:00〜', zh_tr: '19:00起', zh_si: '19:00起', ko: '19:00~' },
+      resort: { en: 'Nakazato Snow Wood', jp: '中里スノーウッドスキー場', zh_tr: '中里 Snow Wood 滑雪場', zh_si: '中里 Snow Wood 滑雪场', ko: '나카자토 스노우드' } },
+    { date: { en: 'Jan 10, 2027 (Sun)', jp: '1月10日 (日)', zh_tr: '1月10日 (日)', zh_si: '1月10日 (日)', ko: '1월 10일 (일)' },
+      time: { en: '19:00–', jp: '19:00〜', zh_tr: '19:00起', zh_si: '19:00起', ko: '19:00~' },
+      resort: { en: 'Yuzawa Park Ski Resort', jp: '湯沢パークスキー場', zh_tr: '湯澤公園滑雪場', zh_si: '汤泽公园滑雪场', ko: '유자와 파크 스키장' } },
+    { date: { en: 'Jan 23, 2027 (Sat)', jp: '1月23日 (土)', zh_tr: '1月23日 (六)', zh_si: '1月23日 (六)', ko: '1월 23일 (토)' },
+      time: { en: '17:45–', jp: '17:45〜', zh_tr: '17:45起', zh_si: '17:45起', ko: '17:45~' },
+      resort: { en: 'GALA Yuzawa', jp: 'GALA湯沢スキー場', zh_tr: 'GALA湯澤滑雪場', zh_si: 'GALA汤泽滑雪场', ko: 'GALA 유자와' } },
+    { date: { en: 'Feb 13, 2027 (Sat)', jp: '2月13日 (土)', zh_tr: '2月13日 (六)', zh_si: '2月13日 (六)', ko: '2월 13일 (토)' },
+      time: { en: '19:00–', jp: '19:00〜', zh_tr: '19:00起', zh_si: '19:00起', ko: '19:00~' },
+      resort: { en: 'Iwappara Ski Resort', jp: '岩原スキー場', zh_tr: '岩原滑雪場', zh_si: '岩原滑雪场', ko: '이와하라 스키장' } },
+    { date: { en: 'Feb 13, 2027 (Sat)', jp: '2月13日 (土)', zh_tr: '2月13日 (六)', zh_si: '2月13日 (六)', ko: '2월 13일 (토)' },
+      time: { en: '20:00–', jp: '20:00〜', zh_tr: '20:00起', zh_si: '20:00起', ko: '20:00~' },
+      resort: { en: 'Kandatsu Snow Resort', jp: '神立スノーリゾート', zh_tr: '神立滑雪度假村', zh_si: '神立滑雪度假村', ko: '간다쓰 스노 리조트' } },
+    { date: { en: 'Feb 27, 2027 (Sat)', jp: '2月27日 (土)', zh_tr: '2月27日 (六)', zh_si: '2月27日 (六)', ko: '2월 27일 (토)' },
+      time: { en: '19:30–20:00 (TBD)', jp: '19:30〜20:00 (予定)', zh_tr: '19:30–20:00 (預定)', zh_si: '19:30–20:00 (预定)', ko: '19:30–20:00 (예정)' },
+      resort: { en: 'Yuzawa Kogen', jp: '湯沢高原スキー場', zh_tr: '湯澤高原滑雪場', zh_si: '汤泽高原滑雪场', ko: '유자와 고겐 스키장' } },
+    { date: { en: 'Feb 27, 2027 (Sat)', jp: '2月27日 (土)', zh_tr: '2月27日 (六)', zh_si: '2月27日 (六)', ko: '2월 27일 (토)' },
+      time: { en: '20:00–', jp: '20:00〜', zh_tr: '20:00起', zh_si: '20:00起', ko: '20:00~' },
+      resort: { en: 'Kagura (Mitsumata)', jp: 'かぐらスキー場（みつまた）', zh_tr: '神樂滑雪場（三俣）', zh_si: '神乐滑雪场（三俣）', ko: '카구라 (미쓰마타)' } },
+    { date: { en: 'Mar 13, 2027 (Sat)', jp: '3月13日 (土)', zh_tr: '3月13日 (六)', zh_si: '3月13日 (六)', ko: '3월 13일 (토)' },
+      time: { en: '20:00–', jp: '20:00〜', zh_tr: '20:00起', zh_si: '20:00起', ko: '20:00~' },
+      resort: { en: 'Kagura (Tashiro)', jp: 'かぐらスキー場（田代）', zh_tr: '神樂滑雪場（田代）', zh_si: '神乐滑雪场（田代）', ko: '카구라 (다시로)' } },
+    { date: { en: 'Mar 13, 2027 (Sat)', jp: '3月13日 (土)', zh_tr: '3月13日 (六)', zh_si: '3月13日 (六)', ko: '3월 13일 (토)' },
+      time: { en: '20:00–', jp: '20:00〜', zh_tr: '20:00起', zh_si: '20:00起', ko: '20:00~' },
+      resort: { en: 'Ipponsugi Snow Park', jp: '一本杉スノーパーク', zh_tr: '一本杉雪地樂園', zh_si: '一本杉雪地乐园', ko: '잇폰스기 스노파크' } },
+    { date: { en: 'Mar 13, 2027 (Sat)', jp: '3月13日 (土)', zh_tr: '3月13日 (六)', zh_si: '3月13日 (六)', ko: '3월 13일 (토)' },
+      time: { en: '20:15–', jp: '20:15〜', zh_tr: '20:15起', zh_si: '20:15起', ko: '20:15~' },
+      resort: { en: 'Naeba Ski Resort', jp: '苗場スキー場', zh_tr: '苗場滑雪場', zh_si: '苗场滑雪场', ko: '나에바 스키장' } }
   ];
 
-  let activeResortPickId = '';
-
-  function renderResortQuickBar(availableRoutes) {
-    const bar = document.getElementById('resortQuickBar');
-    const pillsEl = document.getElementById('resortPills');
-    const lblEl = document.getElementById('resortQuickLabel');
-    if (!bar || !pillsEl) return;
-
-    const isWinter = currentMode === 'winter';
-    const sourceList = isWinter ? SKI_RESORT_QUICK_PICKS : PUBLIC_DEST_QUICK_PICKS;
-    const lblDict = isWinter ? I18N.ui.resortQuickLabel : I18N.ui.publicQuickLabel;
-    if (lblEl && lblDict) {
-      lblEl.textContent = lblDict[currentLang] || lblDict.en;
-    }
-
-    const availSet = new Set(availableRoutes.map(r => normalizeKey(r)));
-    const matchingPicks = sourceList.filter(p => p.routes.some(r => availSet.has(normalizeKey(r))));
-    if (matchingPicks.length === 0) {
-      bar.style.display = 'none';
-      return;
-    }
-
-    bar.style.display = 'block';
-    pillsEl.innerHTML = matchingPicks.map(p => `
-      <button type="button" class="resort-pill ${activeResortPickId === p.id ? 'active' : ''}" data-pick-id="${p.id}">
-        ${p.labels[currentLang] || p.labels.en}
-      </button>
+  function renderFireworks() {
+    document.getElementById('fwTitle').textContent = UI.fwTitle[currentLang];
+    document.getElementById('fwNote').textContent = UI.fwNote[currentLang];
+    document.getElementById('fwThDate').textContent = UI.fwThDate[currentLang];
+    document.getElementById('fwThTime').textContent = UI.fwThTime[currentLang];
+    document.getElementById('fwThResort').textContent = UI.fwThResort[currentLang];
+    document.getElementById('fwBody').innerHTML = FIREWORKS.map(ev => `
+      <tr>
+        <td class="fw-date">${escapeHtml(ev.date[currentLang] || ev.date.en)}</td>
+        <td class="fw-time">${escapeHtml(ev.time[currentLang] || ev.time.en)}</td>
+        <td>${escapeHtml(ev.resort[currentLang] || ev.resort.en)}</td>
+      </tr>
     `).join('');
-    pillsEl.onclick = (ev) => {
-      const btn = ev.target.closest('[data-pick-id]');
-      if (btn) selectSkiResortPick(btn.getAttribute('data-pick-id'));
+  }
+
+  function decodeWmo(code, lang) {
+    const map = {
+      clear:   { icon: '☀️', en: 'Clear', jp: '晴', zh_tr: '晴', zh_si: '晴', ko: '맑음' },
+      partly:  { icon: '🌤️', en: 'Partly cloudy', jp: '晴時々曇', zh_tr: '多雲時晴', zh_si: '多云转晴', ko: '구름 조금' },
+      cloudy:  { icon: '☁️', en: 'Cloudy', jp: '曇', zh_tr: '陰', zh_si: '阴', ko: '흐림' },
+      fog:     { icon: '🌫️', en: 'Fog', jp: '霧', zh_tr: '霧', zh_si: '雾', ko: '안개' },
+      drizzle: { icon: '🌦️', en: 'Drizzle', jp: '小雨', zh_tr: '毛毛雨', zh_si: '毛毛雨', ko: '이슬비' },
+      rain:    { icon: '🌧️', en: 'Rain', jp: '雨', zh_tr: '雨', zh_si: '雨', ko: '비' },
+      snow:    { icon: '🌨️', en: 'Snow', jp: '雪', zh_tr: '雪', zh_si: '雪', ko: '눈' },
+      hvySnow: { icon: '❄️', en: 'Heavy snow', jp: '大雪', zh_tr: '大雪', zh_si: '大雪', ko: '폭설' },
+      storm:   { icon: '⛈️', en: 'Thunderstorm', jp: '雷雨', zh_tr: '雷雨', zh_si: '雷雨', ko: '뇌우' }
     };
+    let key = 'cloudy';
+    if (code === 0) key = 'clear';
+    else if (code === 1 || code === 2) key = 'partly';
+    else if (code === 3) key = 'cloudy';
+    else if (code === 45 || code === 48) key = 'fog';
+    else if (code >= 51 && code <= 57) key = 'drizzle';
+    else if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) key = 'rain';
+    else if (code === 75 || code === 86) key = 'hvySnow';
+    else if ((code >= 71 && code <= 77) || code === 85) key = 'snow';
+    else if (code >= 95) key = 'storm';
+    return { icon: map[key].icon, text: map[key][lang] || map[key].en };
   }
 
-  window.selectSkiResortPick = function(pickId) {
-    const sourceList = currentMode === 'winter' ? SKI_RESORT_QUICK_PICKS : PUBLIC_DEST_QUICK_PICKS;
-    const pick = sourceList.find(p => p.id === pickId);
-    if (!pick) return;
-    activeResortPickId = pickId;
-
-    const routeSelect = document.getElementById('routeSelect');
-    const options = Array.from(routeSelect.options).map(o => o.value);
-    const targetRoute = pick.routes.find(r => options.some(o => normalizeKey(o) === normalizeKey(r)));
-    if (!targetRoute) return;
-
-    const matchedOpt = options.find(o => normalizeKey(o) === normalizeKey(targetRoute));
-    routeSelect.value = matchedOpt;
-    populateDirections(false);
-
-    const dirSelect = document.getElementById('dirSelect');
-    if (dirSelect) {
-      const dirOpts = Array.from(dirSelect.options);
-      const outboundDir = dirOpts.find(o => /TO_RESORT|TO_NAEBA|TO_HOTEL/i.test(normalizeKey(o.value)))
-        || dirOpts.find(o => /^OUTBOUND$|FROM_STATION/i.test(normalizeKey(o.value)))
-        || dirOpts.find(o => /LOOP/i.test(normalizeKey(o.value)));
-      if (outboundDir && dirSelect.value !== outboundDir.value) {
-        dirSelect.value = outboundDir.value;
-        populateDaysAndStops(false);
-      }
-    }
-
-    // Try to select the matching resort destination if available in destSelect (and different from boarding stop)
-    const stopSelect = document.getElementById('stopSelect');
-    const destSelect = document.getElementById('destSelect');
-    if (destSelect && pick.destStops) {
-      const boardingVal = stopSelect ? stopSelect.value : '';
-      const destOpt = Array.from(destSelect.options).find(o => pick.destStops.includes(o.value) && o.value !== boardingVal);
-      if (destOpt) {
-        destSelect.value = destOpt.value;
-        renderTimetable();
-      }
-    }
-    renderResortQuickBar(options);
-  };
-
-  function populateRoutes(preserveState = false) {
-    const routeSelect = document.getElementById('routeSelect');
-    const prevRoute = preserveState ? routeSelect.value : null;
-
-    const orderList = ROUTE_PRIORITY_ORDER[currentMode] || [];
-    const uniqueRoutes = [...new Set(cache[currentMode].schedules.map(s => s.routeCode))]
-      .filter(route => isRouteActive(route))
-      .sort((a, b) => {
-        const ia = orderList.indexOf(normalizeKey(a));
-        const ib = orderList.indexOf(normalizeKey(b));
-        if (ia !== -1 && ib !== -1) return ia - ib;
-        if (ia !== -1) return -1;
-        if (ib !== -1) return 1;
-        return a.localeCompare(b);
-      });
-    renderResortQuickBar(uniqueRoutes);
-
-    routeSelect.innerHTML = '';
-    uniqueRoutes.forEach(route => {
-      const opt = document.createElement('option');
-      opt.value = route;
-      opt.textContent = translateRoute(route);
-      routeSelect.appendChild(opt);
-    });
-
-    if (uniqueRoutes.length === 0) {
-      ['dirSelect', 'daySelect', 'stopSelect', 'destSelect'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.innerHTML = '';
-      });
-      const bannerEl = document.getElementById('routeMetaContainer');
-      if (bannerEl) bannerEl.innerHTML = '';
-      const heroEl = document.getElementById('nextBusHeroContainer');
-      if (heroEl) heroEl.innerHTML = '';
-      const mapSec = document.getElementById('boardingMapSection');
-      if (mapSec) mapSec.style.display = 'none';
-      const schedEl = document.getElementById('scheduleContainer');
-      if (schedEl) {
-        const msg = currentMode === 'winter'
-          ? (I18N.ui.winterOffSeason[currentLang] || I18N.ui.winterOffSeason.en)
-          : (I18N.ui.publicOffSeason[currentLang] || I18N.ui.publicOffSeason.en);
-        const btnText = currentMode === 'winter'
-          ? (I18N.ui.switchToPublic[currentLang] || I18N.ui.switchToPublic.en)
-          : (I18N.ui.switchToWinter[currentLang] || I18N.ui.switchToWinter.en);
-        const targetMode = currentMode === 'winter' ? 'public' : 'winter';
-        schedEl.innerHTML = `
-          <div class="notice" style="padding:20px;">
-            <div style="margin-bottom:12px;">${msg}</div>
-            <button type="button" class="resort-pill active" onclick="switchMode('${targetMode}')">${btnText}</button>
-          </div>
-        `;
-      }
-      return;
-    }
-
-    if (prevRoute && uniqueRoutes.includes(prevRoute)) {
-      routeSelect.value = prevRoute;
-    }
-
-    routeSelect.onchange = () => {
-      activeResortPickId = '';
-      renderResortQuickBar(uniqueRoutes);
-      populateDirections(false);
-    };
-    populateDirections(preserveState);
+  const VALID_LANGS = ['en', 'jp', 'zh_tr', 'zh_si', 'ko'];
+  const HTML_LANG_MAP = { en: 'en', jp: 'ja', zh_tr: 'zh-Hant', zh_si: 'zh-Hans', ko: 'ko' };
+  const LANG_STORAGE_KEY = 'yuzawa_ski_lang_v1';
+  let currentLang = new URLSearchParams(location.search).get('lang') || '';
+  if (!VALID_LANGS.includes(currentLang)) {
+    try { currentLang = localStorage.getItem(LANG_STORAGE_KEY) || 'en'; } catch (_) { currentLang = 'en'; }
   }
+  if (!VALID_LANGS.includes(currentLang)) currentLang = 'en';
+  let currentFilter = 'all';
+  let wxState = 'loading'; // loading | ok | err
+  let wxUpdatedTime = '';
+  let wxByCode = {};
 
-  function populateDirections(preserveState = false) {
-    const route = document.getElementById('routeSelect').value;
-    const dirSelect = document.getElementById('dirSelect');
-    const prevDir = preserveState ? dirSelect.value : null;
-
-    const allDirs = cache[currentMode].schedules
-      .filter(s => normalizeKey(s.routeCode) === normalizeKey(route))
-      .map(s => s.direction);
-
-    const availableDirs = [...new Set(
-      allDirs.filter(d => normalizeKey(d) !== 'LOOP_RETURN')
-    )].sort((a, b) => {
-      const score = d => {
-        const k = normalizeKey(d);
-        if (/TO_RESORT|TO_NAEBA|TO_HOTEL/.test(k)) return 0;
-        if (/^OUTBOUND$|FROM_STATION/.test(k)) return 1;
-        if (/LOOP/.test(k)) return 2;
-        if (/TO_STATION|INBOUND/.test(k)) return 3;
-        return 1;
-      };
-      return score(a) - score(b);
-    });
-
-    dirSelect.innerHTML = '';
-    availableDirs.forEach(dir => {
-      const opt = document.createElement('option');
-      opt.value = dir;
-      opt.textContent = translateDirection(dir);
-      dirSelect.appendChild(opt);
-    });
-
-    if (prevDir && availableDirs.includes(prevDir)) {
-      dirSelect.value = prevDir;
-    } else if (availableDirs.length > 0) {
-      dirSelect.selectedIndex = 0;
-      dirSelect.value = availableDirs[0];
-    }
-
-    dirSelect.onchange = () => populateDaysAndStops(false);
-    populateDaysAndStops(preserveState);
-  }
-
-  function populateDaysAndStops(preserveState = false) {
-    const routeSelect = document.getElementById('routeSelect');
-    const dirSelect = document.getElementById('dirSelect');
-    const daySelect = document.getElementById('daySelect');
-    const stopSelect = document.getElementById('stopSelect');
-    const destSelect = document.getElementById('destSelect');
-
-    const route = routeSelect.value;
-    const dir = dirSelect.value || (dirSelect.options[0] ? dirSelect.options[0].value : '');
-
-    const prevDay = preserveState ? daySelect.value : null;
-    const prevStop = preserveState ? stopSelect.value : null;
-    const prevDest = (preserveState && destSelect) ? destSelect.value : null;
-    
-    const isLoopSelection = /LOOP/i.test(normalizeKey(dir));
-    const routeSchedules = cache[currentMode].schedules.filter(s => {
-      if (normalizeKey(s.routeCode) !== normalizeKey(route)) return false;
-      if (isLoopSelection) {
-        return /LOOP/i.test(normalizeKey(s.direction));
-      }
-      return normalizeKey(s.direction) === normalizeKey(dir);
-    });
-
-    const availableDays = [...new Set(routeSchedules.map(s => s.operatingDays))];
-    daySelect.innerHTML = `<option value="ALL">${I18N.ui.allDays[currentLang] || I18N.ui.allDays.en}</option>`;
-    
-    availableDays.forEach(day => {
-      const opt = document.createElement('option');
-      opt.value = day;
-      opt.textContent = translateDays(day);
-      daySelect.appendChild(opt);
-    });
-
-    if (prevDay && (prevDay === 'ALL' || availableDays.includes(prevDay))) {
-      daySelect.value = prevDay;
+  function updateWxStatusBar() {
+    const dot = document.getElementById('wxDot');
+    const txt = document.getElementById('wxStatusText');
+    dot.className = 'wx-dot';
+    if (wxState === 'ok') {
+      dot.classList.add('live');
+      txt.textContent = `${UI.wxUpdated[currentLang]} ${wxUpdatedTime} JST`;
+    } else if (wxState === 'err') {
+      dot.classList.add('err');
+      txt.textContent = UI.wxErr[currentLang];
     } else {
-      const todayCat = getTodayScheduleCategory();
-      let bestDayMatch = 'ALL';
-      if (todayCat === 'WEEKEND') {
-        bestDayMatch = availableDays.find(d => /WEEKEND|HOLIDAY|土休/i.test(d)) ||
-                       availableDays.find(d => /DAILY|毎日/i.test(d)) ||
-                       'ALL';
-      } else {
-        bestDayMatch = availableDays.find(d => /WEEKDAY|平日/i.test(d)) ||
-                       availableDays.find(d => /DAILY|毎日/i.test(d)) ||
-                       'ALL';
-      }
-      daySelect.value = bestDayMatch;
-    }
-
-    const routeStopIds = [...new Set(routeSchedules.map(s => s.stopId))];
-    const colKey = stopLangKeys[currentLang] || 'Stop_Name_EN';
-
-    stopSelect.innerHTML = '';
-    if (destSelect) {
-      destSelect.innerHTML = `<option value="TERMINUS">${I18N.ui.terminusOption[currentLang] || I18N.ui.terminusOption.en}</option>`;
-    }
-
-    routeStopIds.forEach(sId => {
-      const stop = resolveStop(currentMode, route, sId);
-      const stopName = stop[colKey] || stop['Stop_Name_EN'] || sId;
-
-      const optFrom = document.createElement('option');
-      optFrom.value = sId;
-      optFrom.textContent = stopName;
-      stopSelect.appendChild(optFrom);
-
-      if (destSelect) {
-        const optTo = document.createElement('option');
-        optTo.value = sId;
-        optTo.textContent = stopName;
-        destSelect.appendChild(optTo);
-      }
-    });
-
-    if (prevStop && routeStopIds.includes(prevStop)) {
-      stopSelect.value = prevStop;
-    } else if (routeStopIds.length > 0) {
-      const isFromStationDir = !/INBOUND|TO_STATION|TO_YUZAWA_STA|RETURN/i.test(normalizeKey(dir));
-      let defaultStopId = routeStopIds[0];
-      if (isFromStationDir) {
-        const stationStopId = routeStopIds.find(sId => {
-          const st = resolveStop(currentMode, route, sId);
-          return /湯沢駅|Yuzawa Sta/i.test((st.Stop_Name_JP || '') + ' ' + (st.Stop_Name_EN || ''));
-        });
-        if (stationStopId) defaultStopId = stationStopId;
-      }
-      stopSelect.value = defaultStopId;
-    }
-
-    if (destSelect) {
-      if (prevDest && (prevDest === 'TERMINUS' || routeStopIds.includes(prevDest))) {
-        destSelect.value = prevDest;
-      } else {
-        destSelect.value = 'TERMINUS';
-      }
-    }
-
-    daySelect.onchange = renderTimetable;
-    stopSelect.onchange = renderTimetable;
-    if (destSelect) destSelect.onchange = renderTimetable;
-    renderTimetable();
-  }
-  
-  // --- ROUTE METADATA & OPERATIONAL DISCLAIMERS ---
-  const ROUTE_CONFIG = {
-    KAGURA_EXPRESS: {
-      isResort: false,
-      badges: ["🚍 Paid Public Bus", "🚏 East Exit #1", "🚫 No Free Shuttle"],
-      notes: {
-        en: "No free ski resort shuttle operates to Kagura, Tashiro, or Naeba. Please use this paid Minami Echigo public bus from Echigo-Yuzawa Sta. East Exit #1.",
-        jp: "かぐら・田代・苗場方面の無料シャトルバスはありません。越後湯沢駅東口1番のりば発の有料路線バス（南越後観光バス）をご利用ください。",
-        zh_tr: "前往神樂、田代、苗場方向無免費接駁車，請於越後湯澤站東口1號月台搭乘付費路線公車（南越後觀光巴士）。",
-        zh_si: "前往神乐、田代、苗场方向无免费接驳车，请于越后汤泽站东口1号站台搭乘付费路线公交（南越后观光巴士）。",
-        ko: "카구라·타시로·나에바 방면 무료 셔틀버스는 없습니다. 에치고유자와역 동쪽 출구 1번 승강장에서 출발하는 유료 노선버스(미나미에치고 버스)를 이용해 주세요."
-      }
-    },
-    KAGURA_LOCAL: {
-      isResort: false,
-      badges: ["🚍 Paid Public Bus", "🚏 East Exit #1", "🚫 No Free Shuttle"],
-      notes: {
-        en: "No free ski resort shuttle operates to Kagura, Tashiro, or Naeba. Please use this paid Minami Echigo public bus from Echigo-Yuzawa Sta. East Exit #1.",
-        jp: "かぐら・田代・苗場方面の無料シャトルバスはありません。越後湯沢駅東口1番のりば発の有料路線バス（南越後観光バス）をご利用ください。",
-        zh_tr: "前往神樂、田代、苗場方向無免費接駁車，請於越後湯澤站東口1號月台搭乘付費路線公車（南越後觀光巴士）。",
-        zh_si: "前往神乐、田代、苗场方向无免费接驳车，请于越后汤泽站东口1号站台搭乘付费路线公交（南越后观光巴士）。",
-        ko: "카구라·타시로·나에바 방면 무료 셔틀버스는 없습니다. 에치고유자와역 동쪽 출구 1번 승강장에서 출발하는 유료 노선버스(미나미에치고 버스)를 이용해 주세요."
-      }
-    },
-
-    KANDATSU: {
-      isResort: true,
-      badges: ["🆓 Free Shuttle", "🚏 East Exit #5", "🌙 Night Ski (18:05–24:15)"],
-      notes: {
-        en: "Free shuttle from Echigo-Yuzawa Sta. East Exit #5. Note: 14:00–17:59 departures do not operate if no passengers board at the ski resort. Departures from 18:05 onward run on Night Ski days only.",
-        jp: "越後湯沢駅東口5番のりば発の無料シャトルバス。※14:00〜17:59の時間帯はスキー場発時刻に乗車するお客様がいない場合は運行しません。18:05以降はナイター営業日のみ運行。",
-        zh_tr: "越後湯澤站東口5號月台發車的免費接駁車。※14:00～17:59 時段若滑雪場發車時無乘客搭乘則停駛；18:05 起僅於夜滑營業日運行。",
-        zh_si: "越后汤泽站东口5号站台发车的免费接驳车。※14:00～17:59 时段若滑雪场发车时无乘客搭乘则停驶；18:05 起仅于夜滑营业日运行。",
-        ko: "에치고유자와역 동쪽 출구 5번 승강장 출발 무료 셔틀버스. ※14:00~17:59 시간대는 스키장 출발 시 탑승객이 없을 경우 운행하지 않습니다. 18:05 이후는 야간 개장일만 운행."
-      }
-    },
-
-    MUICA: {
-      isResort: true,
-      badges: ["📅 Weekends/Holidays: No Res.", "🏨 Weekdays: Hotel Guests Only", "🚏 No Permanent Sign"],
-      notes: {
-        en: "⚠️ Weekends, holidays & New Year period: no reservation needed. Weekdays: Muika Onsen Hotel overnight guests only — reserve by phone (025-773-3311) by the day before. Note: No permanent bus sign at Muikamachi Sta. East Exit; shuttles pull up along the drop-off/pick-up curb right outside the glass doors.",
-        jp: "⚠️ 土日祝日・年末年始はご予約不要。平日は「むいか温泉ホテル」ご宿泊者限定・予約制です（前日までに 025-773-3311 へ要電話予約）。※六日町駅東口に専用停留所看板はありません。東口ガラスドアを出てすぐの乗降レーン付近でお待ちください。",
-        zh_tr: "⚠️ 週末、國定假日及年末年始無須預約。平日僅限「Muika 溫泉飯店」住宿旅客搭乘且採預約制（前一天致電 025-773-3311 預約）。※六日町站東口無固定站牌，請在東口玻璃門外的接送車道旁候車。",
-        zh_si: "⚠️ 周末、节假日及年末年初无需预约。平日仅限“Muika 温泉酒店”住宿旅客搭乘且需预约（前一天致电 025-773-3311 预约）。※六日町站东口无固定站牌，请在东口玻璃门外的接送车道旁候车。",
-        ko: "⚠️ 주말·공휴일 및 연말연시에는 예약 불필요. 평일은 '무이카 온천 호텔' 숙박객 전용 사전 예약제입니다 (전날까지 025-773-3311 전화 예약). ※무이카마치역 동쪽 출구에는 고정 정류장 표지판이 없으며, 유리문 바로 앞 승하차 구역에 정차합니다."
-      }
-    },
-
-    CHATEAU_SHIOZAWA: {
-      isResort: true,
-      badges: ["🏨 Overnight Guests Only", "📞 Reservation Required"],
-      notes: {
-        en: "⚠️ Available only for overnight hotel/resort guests with an advance reservation. Please contact the hotel/resort in advance before heading to the stop.",
-        jp: "⚠️ 宿泊者・事前予約制の専用シャトルバスです。ご利用の際は事前に宿泊施設へご予約ください。",
-        zh_tr: "⚠️ 僅限住宿旅客且須事先預約搭乘。前往乘車前請務必提前向住宿設施預約。",
-        zh_si: "⚠️ 仅限住宿旅客且须事先预约搭乘。前往乘车前请务必提前向住宿设施预约。",
-        ko: "⚠️ 숙박객 전용 및 사전 예약제 셔틀버스입니다. 이용 전 반드시 숙소에 미리 예약해 주세요."
-      }
-    },
-
-    BLUE: {
-      isResort: true,
-      activeStart: "2026-12-24",
-      activeEnd: "2027-03-22",
-      busGoUrl: "http://skishuttle.bus-go.com/",
-      badges: ["📱 Web: ¥100 1-Day", "💳 Tap/QR: ¥100/ride", "🚫 No Cash / No Suica"],
-      notes: {
-        en: "No cash accepted onboard (¥100/ride via Web pass, tap card, or QR; Suica/Pasmo not supported). Serves Yuzawa Kogen, GALA Yuzawa, NASPA & Ishiuchi. ⚠️ Timetable is approximate and subject to delays due to snow and road conditions.",
-        jp: "車内現金払い不可（Web・クレカタッチ・QRで100円／Suica等不可）。湯沢高原・GALA・NASPA・石打を循環。※時刻表は目安であり、積雪や道路状況により遅延する場合があります。",
-        zh_tr: "車內不收現金（Web購票、信用卡感應或QR碼每次100日圓／不可用Suica）。停靠湯澤高原、GALA、NASPA、石打。※時刻表僅供參考，實際可能因積雪與路況延誤。",
-        zh_si: "车内不收现金（Web购票、信用卡感应或二维码每次100日元／不可用Suica）。停靠汤泽高原、GALA、NASPA、石打。※时刻表仅供参考，实际可能因积雪与路况延误。",
-        ko: "차내 현금 불가 (웹/카드 터치/QR 100엔, Suica 불가). 유자와고겐·GALA·NASPA·이시우치 경유. ※시간표는 참고용이며 적설 및 도로 상황에 따라 지연될 수 있습니다."
-      }
-    },
-    ORANGE: {
-      isResort: true,
-      activeStart: "2026-12-24",
-      activeEnd: "2027-03-22",
-      busGoUrl: "http://skishuttle.bus-go.com/",
-      badges: ["📱 Web: ¥100 1-Day", "💳 Tap/QR: ¥100/ride", "🚫 No Cash / No Suica"],
-      notes: {
-        en: "No cash accepted onboard (¥100/ride via Web pass, tap card, or QR; Suica/Pasmo not supported). Serves Yuzawa Kogen, GALA Yuzawa, NASPA & Ishiuchi. ⚠️ Timetable is approximate and subject to delays due to snow and road conditions.",
-        jp: "車内現金払い不可（Web・クレカタッチ・QRで100円／Suica等不可）。湯沢高原・GALA・NASPA・石打を循環。※時刻表は目安であり、積雪や道路状況により遅延する場合があります。",
-        zh_tr: "車內不收現金（Web購票、信用卡感應或QR碼每次100日圓／不可用Suica）。停靠湯澤高原、GALA、NASPA、石打。※時刻表僅供參考，實際可能因積雪與路況延誤。",
-        zh_si: "车内不收现金（Web购票、信用卡感应或二维码每次100日元／不可用Suica）。停靠汤泽高原、GALA、NASPA、石打。※时刻表仅供参考，实际可能因积雪与路况延误。",
-        ko: "차내 현금 불가 (웹/카드 터치/QR 100엔, Suica 불가). 유자와고겐·GALA·NASPA·이시우치 경유. ※시간표는 참고용이며 적설 및 도로 상황에 따라 지연될 수 있습니다."
-      }
-    },
-    DAIGENTA: {
-      isResort: false,
-      badges: ["💵 Cash / 整理券", "💴 ¥160〜¥410"],
-      notes: {
-        en: "Numbered ticket system. Take a ticket when boarding, pay cash at exit according to the fare chart at the front.",
-        jp: "整理券方式（後払い）。乗車時に整理券をお取りいただき、降車時に車内前方の運賃表の金額を現金でお支払いください。",
-        zh_tr: "整理券計費（後付款）。上車抽取整理券，下車依車前方螢幕金額支付現金。",
-        zh_si: "整理券计费（后付款）。上车抽取整理券，下车依车前方屏幕金额支付现金。",
-        ko: "정리권(정산표) 방식 (후불). 승차 시 정리권을 뽑고, 하차 시 전면 전광판 운임을 현금으로 지불합니다."
-      }
-    },
-    KIYOTSUKYO: {
-      isResort: false,
-      badges: ["💳 Contactless (Tap in/out)", "🚶 30-min walk from stop"],
-      notes: {
-        en: "Credit card tap accepted (tap when boarding and exiting). ⚠️ Kiyotsukyo Gorge Tunnel is a 25–30 min uphill walk from 'Kiyotsukyo-Iriguchi' bus stop.",
-        jp: "クレカタッチ決済対応（乗降時にタッチ）。⚠️ 「清津峡入口」バス停から清津峡渓谷トンネルまでは徒歩約25〜30分（上り坂）です。",
-        zh_tr: "支援信用卡感應支付（上下車皆需感應）。⚠️ 從「清津峽入口」公車站步行至清津峽光之隧道入口約需25～30分鐘（上坡）。",
-        zh_si: "支持信用卡感应支付（上下车皆需感应）。⚠️ 从“清津峡入口”公交站步行至清津峡光之隧道入口约需25～30分钟（上坡）。",
-        ko: "신용카드 터치 결제 가능 (승·하차 시 모두 태그). ⚠️ '키요츠쿄 입구' 정류장에서 키요츠쿄 터널 입구까지 도보 약 25~30분 소요."
-      }
-    },
-    KIYOTSU: {
-      isResort: false,
-      badges: ["💳 Contactless (Tap in/out)", "🚶 30-min walk from stop"],
-      notes: {
-        en: "Credit card tap accepted (tap when boarding and exiting). ⚠️ Kiyotsukyo Gorge Tunnel is a 25–30 min uphill walk from 'Kiyotsukyo-Iriguchi' bus stop.",
-        jp: "クレカタッチ決済対応（乗降時にタッチ）。⚠️ 「清津峡入口」バス停から清津峡渓谷トンネルまでは徒歩約25〜30分（上り坂）です。",
-        zh_tr: "支援信用卡感應支付（上下車皆需感應）。⚠️ 從「清津峽入口」公車站步行至清津峽光之隧道入口約需25～30分鐘（上坡）。",
-        zh_si: "支持信用卡感应支付（上下车皆需感应）。⚠️ 从“清津峡入口”公交站步行至清津峡光之隧道入口约需25～30分钟（上坡）。",
-        ko: "신용카드 터치 결제 가능 (승·하차 시 모두 태그). ⚠️ '키요츠쿄 입구' 정류장에서 키요츠쿄 터널 입구까지 도보 약 25~30분 소요."
-      }
-    },
-    TSUCHITARU: {
-      isResort: false,
-      badges: ["📅 Weekday Only", "💵 Cash Only: ¥300 Flat", "🚐 Minibus (Seated Only)"],
-      notes: {
-        en: "⚠️ Weekdays only (No service weekends/holidays). Minibus (23–27 seats, no standing). Cash only. No stop buttons—tell the driver your stop.",
-        jp: "⚠️ 平日のみ運行（土日祝・年末年始運休）。マイクロバス運行（定員制・立席不可）。現金前払いのみ（大人300円均一）。降車ボタンなし（口頭申告）。添名〜土樽間は自由乗降可能。",
-        zh_tr: "⚠️ 僅平日行駛（週末、假日及年末年初停駛）。中巴營運（座席制・客滿無法站立搭乘）。僅收現金（大人均一價300日圓）。車內無下車鈴（口頭告知）。",
-        zh_si: "⚠️ 仅平日行驶（周末、节假日及年末年初停驶）。中巴营运（座席制・客满无法站立搭乘）。仅收现金（大人均一价300日元）。车内无下车铃（口头告知）。",
-        ko: "⚠️ 평일 전용 운행 (주말/공휴일/연말연시 운휴). 마이크로버스 운행 (입석 불가). 현금 전용 (성인 균일 300엔). 하차 벨 없음 (구두 전달)."
-      }
-    }
-  };
-
-  function extractStopFare(stop) {
-    if (!stop) return null;
-    for (const key of Object.keys(stop)) {
-      if (/^(fare|fare_yuzawa|price|cost|運賃)/i.test(key.trim())) {
-        const val = String(stop[key] ?? '').trim();
-        const digits = val.replace(/[^\d.]/g, '');
-        const num = parseFloat(digits);
-        if (!isNaN(num) && num > 0) return Math.round(num);
-      }
-    }
-    return null;
-  }
-
-  function resolveCardFare(routeCode, originStop, destStop) {
-    const rKey = normalizeKey(routeCode);
-    const config = ROUTE_CONFIG[rKey] || ROUTE_CONFIG[routeCode];
-    if (!config) return null;
-
-    if (config.isResort) {
-      return { type: "resort", text: "Web: ¥100 / Tap: ¥100" };
-    }
-
-    if (rKey === "TSUCHITARU") {
-      return { type: "fixed", text: "¥300" };
-    }
-
-    const isStation = (stop) => {
-      if (!stop) return false;
-      const sId = (stop.Stop_ID || stop.stop_id || stop.id || '').trim().toUpperCase();
-      const nameJp = stop.Stop_Name_JP || stop.name_jp || '';
-      const nameEn = stop.Stop_Name_EN || stop.name_en || '';
-      return sId === "DG-01" || sId === "KY-03" || sId === "TT-01" || sId === "S-01" ||
-             /湯沢駅|Yuzawa Sta/i.test(nameJp + ' ' + nameEn);
-    };
-
-    const destFare = extractStopFare(destStop);
-    const origFare = extractStopFare(originStop);
-
-    if (isStation(originStop) && destFare !== null) {
-      return { type: "distance", text: `¥${destFare.toLocaleString()}` };
-    }
-    if (isStation(destStop) && origFare !== null) {
-      return { type: "distance", text: `¥${origFare.toLocaleString()}` };
-    }
-
-    const seirikenI18n = {
-      en: "Numbered Ticket (Distance Fare)",
-      jp: "整理券 (距離制)",
-      zh_tr: "整理券 (依距離計費)",
-      zh_si: "整理券 (按距离计费)",
-      ko: "정리권 (거리비례제)"
-    };
-    return { type: "seiriken", text: seirikenI18n[currentLang] || seirikenI18n.en };
-  }
-
-  function dismissAlert(alertId) {
-    const el = document.getElementById(alertId);
-    if (el) el.style.display = 'none';
-    safeSetItem(`${alertId}_dismissed`, 'true');
-  }
-
-  function matchesDayFilter(tripDaysRaw, selectedDayRaw) {
-    if (!selectedDayRaw || selectedDayRaw === 'ALL') return true;
-    const tripNorm = normalizeKey(tripDaysRaw);
-    const selNorm = normalizeKey(selectedDayRaw);
-
-    if (tripNorm === selNorm) return true;
-
-    if (tripNorm === 'DAILY') {
-      if (selNorm.includes('WEEKEND') || selNorm.includes('HOLIDAY') || selNorm.includes('WEEKDAY')) {
-        return true;
-      }
-    }
-
-    if ((selNorm.includes('WEEKEND') || selNorm.includes('HOLIDAY')) &&
-        (tripNorm.includes('WEEKEND') || tripNorm.includes('HOLIDAY'))) {
-      return true;
-    }
-
-    if (selNorm.includes('WEEKDAY') && tripNorm.includes('WEEKDAY')) {
-      return true;
-    }
-
-    return false;
-  }
-
-  function parseTimeMins(tStr) {
-    const parts = (tStr || '0:0').split(':').map(Number);
-    const h = parts[0] || 0;
-    const m = parts[1] || 0;
-    const adjustedH = h < 4 ? h + 24 : h;
-    return adjustedH * 60 + m;
-  }
-
-  function getLoopReturnLabel() {
-    const loopReturnText = {
-      en: '🔄 Full Loop (via Ishiuchi / GALA)',
-      jp: '🔄 循環（石打・GALA経由）',
-      zh_tr: '🔄 全線循環（經由石打・GALA）',
-      zh_si: '🔄 全线循环（经由石打・GALA）',
-      ko: '🔄 순환 (이시우치・GALA 경유)'
-    };
-    return loopReturnText[currentLang] || loopReturnText.en;
-  }
-
-
-
-  // === Visitor & QR Scan Analytics (GA4 + Google Sheet Apps Script Logger) ===
-  const ANALYTICS_CONFIG = {
-    app: 'transit',
-    ga4MeasurementId: 'G-DQ1HWEYHSZ', // Paste your GA4 ID (e.g. 'G-XXXXXXXXXX') when ready
-    appsScriptUrl: 'https://script.google.com/macros/s/AKfycbwiW0XNz_MeA3bzOnSXFwc-2ZZe3fMK8H7ihjmnRy_cMIShqjjAWQojAxEzLkmL3OsB/exec'     // Paste your Google Apps Script Web App URL when deployed
-  };
-
-  (function initAnalytics() {
-    if (ANALYTICS_CONFIG.ga4MeasurementId) {
-      const s = document.createElement('script');
-      s.async = true;
-      s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(ANALYTICS_CONFIG.ga4MeasurementId)}`;
-      document.head.appendChild(s);
-      window.dataLayer = window.dataLayer || [];
-      window.gtag = function() { window.dataLayer.push(arguments); };
-      window.gtag('js', new Date());
-      window.gtag('config', ANALYTICS_CONFIG.ga4MeasurementId);
-    }
-  })();
-
-  let lastLoggedKey = '';
-  function trackAnalyticsEvent(eventName, extra = {}) {
-    const params = new URLSearchParams(window.location.search);
-    const src = params.get('src') || params.get('utm_source') || 'direct';
-    const route = extra.route || (document.getElementById('routeSelect') ? document.getElementById('routeSelect').value : '');
-    const stopId = extra.stopId || (document.getElementById('stopSelect') ? document.getElementById('stopSelect').value : '');
-    const resortPick = extra.resortPick || activeResortPickId || '';
-
-    const dedupeKey = `${eventName}|${currentMode}|${route}|${stopId}|${resortPick}|${currentLang}`;
-    if (dedupeKey === lastLoggedKey) return;
-    lastLoggedKey = dedupeKey;
-
-    if (typeof window.gtag === 'function') {
-      window.gtag('event', eventName, {
-        app_name: ANALYTICS_CONFIG.app,
-        qr_source: src,
-        ui_lang: currentLang,
-        transit_mode: currentMode,
-        route_code: route,
-        stop_id: stopId,
-        resort_pick: resortPick,
-        browser_locale: navigator.language || '',
-        user_timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || ''
-      });
-    }
-
-    if (ANALYTICS_CONFIG.appsScriptUrl) {
-      const payload = {
-        app: ANALYTICS_CONFIG.app,
-        src,
-        lang: currentLang,
-        mode: currentMode,
-        route,
-        stopId,
-        resortPick,
-        locale: navigator.language || '',
-        tz: Intl.DateTimeFormat().resolvedOptions().timeZone || '',
-        device: window.innerWidth <= 768 ? 'mobile' : 'desktop'
-      };
-      try {
-        fetch(ANALYTICS_CONFIG.appsScriptUrl, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload),
-          keepalive: true
-        }).catch(() => {});
-      } catch (e) {}
+      txt.textContent = UI.wxLoading[currentLang];
     }
   }
 
-  // === Interactive Boarding Map (Leaflet + GSI Japan Tiles) ===
-  let boardingMap = null;
-  let boardingLayerStreet = null;
-  let boardingLayerSat = null;
-  let boardingMarkers = [];
-  let boardingUserMarker = null;
-  let activeStopCoords = null;
-  let lastMapRenderKey = '';
-
-  const STATION_BAY_FALLBACK_COORDS = {
-    '1': { lat: 36.93612, lng: 138.81005 },
-    '2': { lat: 36.93595, lng: 138.81018 },
-    '3': { lat: 36.93580, lng: 138.81030 },
-    'ROTARY': { lat: 36.93565, lng: 138.81042 },
-    'WEST': { lat: 36.93622, lng: 138.80872 }
-  };
-
-  function resolveStopCoords(stopObj, route, isStation) {
-    if (!stopObj) return null;
-    const rawLat = stopObj.Lat ?? stopObj.lat ?? stopObj.Latitude ?? stopObj.latitude;
-    const rawLng = stopObj.Lng ?? stopObj.lng ?? stopObj.Lon ?? stopObj.lon ?? stopObj.Longitude ?? stopObj.longitude;
-    const lat = parseFloat(String(rawLat ?? '').trim());
-    const lng = parseFloat(String(rawLng ?? '').trim());
-    if (Number.isFinite(lat) && Number.isFinite(lng) && lat !== 0 && lng !== 0) {
-      return { lat, lng, source: 'sheet' };
-    }
-    const gUrl = String(stopObj.Google_Maps_URL || '');
-    const m = gUrl.match(/[@=](-?\d+\.\d+),\s*(-?\d+\.\d+)/);
-    if (m) {
-      const uLat = parseFloat(m[1]);
-      const uLng = parseFloat(m[2]);
-      if (Number.isFinite(uLat) && Number.isFinite(uLng)) {
-        return { lat: uLat, lng: uLng, source: 'url' };
-      }
-    }
-    const jp = String(stopObj.Stop_Name_JP || '');
-    const en = String(stopObj.Stop_Name_EN || '');
-    const bay = isStation ? String(getStationBay(route) || '') : '';
-    const combined = `${jp} ${en} ${bay}`;
-    if (isStation || /越後湯沢|湯沢駅|Echigo-Yuzawa/i.test(combined)) {
-      if (/西口|West|Inamoto|いなもと/i.test(combined)) return { ...STATION_BAY_FALLBACK_COORDS.WEST, source: 'approx' };
-      if (/ロータリー|Rotary|シャトル/i.test(combined)) return { ...STATION_BAY_FALLBACK_COORDS.ROTARY, source: 'approx' };
-      if (/3番|#3|Pole 3|Platform 3/i.test(combined)) return { ...STATION_BAY_FALLBACK_COORDS['3'], source: 'approx' };
-      if (/2番|#2|Pole 2|Platform 2/i.test(combined)) return { ...STATION_BAY_FALLBACK_COORDS['2'], source: 'approx' };
-      if (/1番|#1|Pole 1|Platform 1/i.test(combined)) return { ...STATION_BAY_FALLBACK_COORDS['1'], source: 'approx' };
-      return { ...STATION_BAY_FALLBACK_COORDS['1'], source: 'approx' };
-    }
-    return null;
+  function applyUI() {
+    document.documentElement.lang = HTML_LANG_MAP[currentLang] || 'en';
+    document.title = UI.title[currentLang];
+    try { localStorage.setItem(LANG_STORAGE_KEY, currentLang); } catch (_) {}
+    try {
+      const nextUrl = new URL(location.href);
+      nextUrl.searchParams.set('lang', currentLang);
+      history.replaceState(null, '', nextUrl.toString());
+    } catch (_) {}
+    document.getElementById('pageTitle').textContent = UI.title[currentLang];
+    const tb = document.getElementById('linkTownBoard');
+    tb.textContent = UI.townBoard[currentLang];
+    tb.href = currentLang === 'jp'
+      ? 'https://www.e-yuzawa.gr.jp/ski-print/'
+      : 'https://www.e-yuzawa.gr.jp/ski/';
+    document.getElementById('linkServices').textContent = UI.backServices[currentLang];
+    document.getElementById('linkServices').href = `https://yukiguni-kankosha.github.io/services/?lang=${currentLang}`;
+    document.getElementById('linkTransit').textContent = UI.backTransit[currentLang];
+    document.getElementById('linkTransit').href = `https://yukiguni-kankosha.github.io/transit-digitization/?lang=${currentLang}`;
+    document.getElementById('linkNiigataCam').textContent = UI.niigataCam[currentLang];
+    document.getElementById('noticeBar').innerHTML = UI.notice[currentLang];
+    document.getElementById('fltAll').textContent = `${UI.fltAll[currentLang]} (${RESORTS.length})`;
+    document.getElementById('fltCam').textContent = UI.fltCam[currentLang];
+    document.getElementById('fltYuzawa').textContent = UI.fltYuzawa[currentLang];
+    document.getElementById('fltMinami').textContent = UI.fltMinami[currentLang];
+    updateWxStatusBar();
+    renderGrid();
+    renderFireworks();
   }
 
-  function ensureBoardingMap() {
-    if (typeof L === 'undefined') return null;
-    if (boardingMap) return boardingMap;
-    boardingMap = L.map('boardingMap', { zoomControl: true }).setView([36.93595, 138.8100], 17);
-    boardingLayerStreet = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '© OpenStreetMap contributors',
-      maxZoom: 19
-    }).addTo(boardingMap);
-    boardingLayerSat = L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/seamlessphoto/{z}/{x}/{y}.jpg', {
-      attribution: '地理院タイル',
-      maxZoom: 18
-    });
-
-    const btnStreet = document.getElementById('btnMapStreet');
-    const btnSat = document.getElementById('btnMapSatellite');
-    const btnLocate = document.getElementById('btnMapLocate');
-    const btnRecenter = document.getElementById('btnMapRecenter');
-
-    if (btnStreet && btnSat) {
-      btnStreet.addEventListener('click', () => {
-        if (!boardingMap.hasLayer(boardingLayerStreet)) boardingMap.addLayer(boardingLayerStreet);
-        if (boardingMap.hasLayer(boardingLayerSat)) boardingMap.removeLayer(boardingLayerSat);
-        btnStreet.classList.add('active');
-        btnSat.classList.remove('active');
-      });
-      btnSat.addEventListener('click', () => {
-        if (!boardingMap.hasLayer(boardingLayerSat)) boardingMap.addLayer(boardingLayerSat);
-        if (boardingMap.hasLayer(boardingLayerStreet)) boardingMap.removeLayer(boardingLayerStreet);
-        btnSat.classList.add('active');
-        btnStreet.classList.remove('active');
-      });
+  function renderWxStrip(r) {
+    const wx = wxByCode[r.code];
+    if (wxState === 'loading') {
+      return `<div class="wx-strip wx-loading"><span>⏳ ${UI.wxLoading[currentLang]}</span><span class="wx-elev">~${r.elev}m</span></div>`;
     }
-
-    if (btnLocate) {
-      btnLocate.addEventListener('click', () => {
-        if (!navigator.geolocation) {
-          alert(I18N.ui.gpsUnsupported[currentLang] || I18N.ui.gpsUnsupported.en);
-          return;
-        }
-        navigator.geolocation.getCurrentPosition(
-          pos => {
-            const uLat = pos.coords.latitude;
-            const uLng = pos.coords.longitude;
-            if (boardingUserMarker) boardingMap.removeLayer(boardingUserMarker);
-            const uIcon = L.divIcon({ className: '', html: '<div class="user-dot"></div>', iconSize: [14, 14], iconAnchor: [7, 7] });
-            boardingUserMarker = L.marker([uLat, uLng], { icon: uIcon, zIndexOffset: 900 }).addTo(boardingMap);
-            boardingUserMarker.bindTooltip(I18N.ui.youAreHere[currentLang] || 'You are here', { direction: 'top', offset: [0, -8] }).openTooltip();
-            if (activeStopCoords) {
-              boardingMap.fitBounds([[uLat, uLng], [activeStopCoords.lat, activeStopCoords.lng]], { padding: [50, 50], maxZoom: 18 });
-            } else {
-              boardingMap.flyTo([uLat, uLng], 17, { duration: 0.5 });
-            }
-          },
-          () => alert(I18N.ui.gpsDenied[currentLang] || I18N.ui.gpsDenied.en)
-        );
-      });
+    if (!wx) {
+      return `<div class="wx-strip wx-loading"><span>— ${UI.wxErr[currentLang]}</span><span class="wx-elev">~${r.elev}m</span></div>`;
     }
-
-    if (btnRecenter) {
-      btnRecenter.addEventListener('click', () => {
-        if (activeStopCoords && boardingMap) {
-          boardingMap.flyTo([activeStopCoords.lat, activeStopCoords.lng], 18, { duration: 0.5 });
-        }
-      });
-    }
-
-    return boardingMap;
-  }
-
-  function updateMapLabels() {
-    const t = document.getElementById('mapTitleLabel');
-    const bS = document.getElementById('btnMapStreet');
-    const bSat = document.getElementById('btnMapSatellite');
-    const bL = document.getElementById('btnMapLocate');
-    const bR = document.getElementById('btnMapRecenter');
-    if (t) t.textContent = I18N.ui.mapTitle[currentLang] || I18N.ui.mapTitle.en;
-    const scTip = document.getElementById('stationShortcutTip');
-    if (scTip) scTip.innerHTML = I18N.ui.stationShortcutNote[currentLang] || I18N.ui.stationShortcutNote.en;
-    if (bS) bS.textContent = I18N.ui.mapStreet[currentLang] || I18N.ui.mapStreet.en;
-    if (bSat) bSat.textContent = I18N.ui.mapSatellite[currentLang] || I18N.ui.mapSatellite.en;
-    if (bL) bL.textContent = I18N.ui.locateMe[currentLang] || I18N.ui.locateMe.en;
-    if (bR) bR.textContent = I18N.ui.recenter[currentLang] || I18N.ui.recenter.en;
-  }
-
-  function renderBoardingMap({ route, fromStopObj, boardingStopId, isStationOrigin }) {
-    const section = document.getElementById('boardingMapSection');
-    if (!section) return;
-    updateMapLabels();
-
-    const activeCoords = resolveStopCoords(fromStopObj, route, isStationOrigin);
-    if (!activeCoords) {
-      section.style.display = 'none';
-      activeStopCoords = null;
-      lastMapRenderKey = '';
-      return;
-    }
-
-    section.style.display = 'block';
-    activeStopCoords = activeCoords;
-
-    const noteEl = document.getElementById('mapCoordNote');
-    if (noteEl) {
-      noteEl.textContent = activeCoords.source === 'approx'
-        ? (I18N.ui.approxBayNote[currentLang] || I18N.ui.approxBayNote.en)
-        : '';
-    }
-
-    const renderKey = `${currentMode}|${route}|${boardingStopId}|${currentLang}|${activeCoords.lat},${activeCoords.lng}`;
-    if (renderKey === lastMapRenderKey) return;
-    lastMapRenderKey = renderKey;
-
-    const map = ensureBoardingMap();
-    if (!map) return;
-    setTimeout(() => map.invalidateSize(), 60);
-
-    boardingMarkers.forEach(m => map.removeLayer(m));
-    boardingMarkers = [];
-
-    const colKey = stopLangKeys[currentLang] || 'Stop_Name_EN';
-    const walkLabel = I18N.ui.walkHere[currentLang] || I18N.ui.walkHere.en;
-    const stopList = getRouteStopsList(currentMode, route);
-    const plottedIds = new Set();
-
-    function addStopPin(sObj, coords, isActive) {
-      const sId = (sObj.Stop_ID || '').trim();
-      const sName = sObj[colKey] || sObj['Stop_Name_EN'] || sId;
-      const sJp = sObj.Stop_Name_JP || '';
-      const bay = (isActive && isStationOrigin) ? getStationBay(route) : '';
-      const walkUrl = `https://www.google.com/maps/dir/?api=1&destination=${coords.lat},${coords.lng}&travelmode=walking`;
-      const icon = L.divIcon({
-        className: '',
-        html: `<div class="${isActive ? 'pulse-pin' : 'other-pin'}"></div>`,
-        iconSize: isActive ? [18, 18] : [12, 12],
-        iconAnchor: isActive ? [9, 9] : [6, 6]
-      });
-      const marker = L.marker([coords.lat, coords.lng], { icon, zIndexOffset: isActive ? 1000 : 100 }).addTo(map);
-      marker.bindPopup(`
-        <div style="font-size:0.82rem;line-height:1.4;min-width:180px;">
-          ${bay ? `<strong style="color:#34d399;">🚏 ${bay}</strong><br>` : ''}
-          <strong>${sName}</strong>
-          ${currentLang !== 'jp' && sJp && sJp !== sName ? `<br><span style="color:#94a3b8;font-size:0.75rem;">${sJp}</span>` : ''}
-          <br><a class="popup-walk-btn" href="${walkUrl}" target="_blank" rel="noopener">${walkLabel}</a>
-        </div>
-      `, { autoPanPaddingTopLeft: [16, 64] });
-      if (!isActive && sId) {
-        marker.on('click', () => {
-          const stopSel = document.getElementById('stopSelect');
-          if (stopSel && Array.from(stopSel.options).some(o => o.value === sId)) {
-            stopSel.value = sId;
-            renderTimetable();
-          }
-        });
-      }
-      boardingMarkers.push(marker);
-      return marker;
-    }
-
-    let activeMarker = null;
-    stopList.forEach(s => {
-      const sId = (s.Stop_ID || '').trim();
-      if (!sId || plottedIds.has(sId)) return;
-      const isAct = sId === boardingStopId;
-      const c = isAct ? activeCoords : resolveStopCoords(s, route, false);
-      if (!c) return;
-      plottedIds.add(sId);
-      const mk = addStopPin(s, c, isAct);
-      if (isAct) activeMarker = mk;
-    });
-
-    if (!activeMarker) {
-      activeMarker = addStopPin(fromStopObj, activeCoords, true);
-    }
-
-    map.flyTo([activeCoords.lat + 0.00028, activeCoords.lng], 18, { duration: 0.5 });
-    setTimeout(() => {
-      if (activeMarker) activeMarker.openPopup();
-    }, 550);
-  }
-
-  function renderDualHeroCards({ route, fromStopObj, boardingStopId, isStationOrigin, isLoopSelection, destStopId, heroJourney, followingJourneys, isTomorrow, currentMins }) {
-    const heroContainer = document.getElementById('nextBusHeroContainer');
-    if (!heroContainer) return;
-
-    if (!heroJourney) {
-      heroContainer.innerHTML = '';
-      const mapSec = document.getElementById('boardingMapSection');
-      if (mapSec) mapSec.style.display = 'none';
-      return;
-    }
-
-    const colKey = stopLangKeys[currentLang] || 'Stop_Name_EN';
-    const minWord = I18N.ui.mins[currentLang] || 'min';
-    const nextPillText = isTomorrow
-      ? (I18N.ui.firstTomorrow[currentLang] || I18N.ui.firstTomorrow.en)
-      : (I18N.ui.nextBus[currentLang] || I18N.ui.nextBus.en);
-    const countdownText = !isTomorrow ? formatCountdown(heroJourney.depTotal - currentMins) : '';
-
-    const heroDestStop = resolveStop(currentMode, route, heroJourney.toStopId);
-    let heroDestName = heroJourney.arrivalTime
-      ? (heroDestStop[colKey] || heroDestStop['Stop_Name_EN'] || heroJourney.toStopId)
-      : translateDirection(heroJourney.direction);
-    if (isLoopSelection && destStopId === 'TERMINUS') {
-      heroDestName = getLoopReturnLabel();
-    }
-
-    const heroFareBadge = formatFareBadge(route, fromStopObj, heroDestStop);
-
-    const fromStopName = fromStopObj[colKey] || fromStopObj['Stop_Name_EN'] || boardingStopId;
-    const fromStopJp = fromStopObj.Stop_Name_JP || '';
-    const showJpSub = currentLang !== 'jp' && fromStopJp && fromStopJp !== fromStopName;
-    const bayText = isStationOrigin ? getStationBay(route) : '';
-
-    const resolvedCoords = resolveStopCoords(fromStopObj, route, isStationOrigin);
-    const mapUrl = resolvedCoords
-      ? `https://www.google.com/maps/dir/?api=1&destination=${resolvedCoords.lat},${resolvedCoords.lng}&travelmode=walking`
-      : (fromStopObj.Google_Maps_URL ||
-        `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((fromStopJp || fromStopName) + ' 湯沢 バス停')}`);
-    const boardingTitle = I18N.ui.boardingAt[currentLang] || I18N.ui.boardingAt.en;
-    const stopMapLabel = I18N.ui.stopMap[currentLang] || I18N.ui.stopMap.en;
-
-    heroContainer.innerHTML = `
-      <div class="hero-grid">
-        <!-- Card 1: Earliest Next Bus -->
-        <div class="hero-card">
-          <div class="hero-card-header">
-            <span class="hero-pill">🚌 ${nextPillText}</span>
-            ${countdownText ? `<span class="hero-countdown">⏱ ${countdownText}</span>` : ''}
-          </div>
-          <div class="hero-time-block">
-            <span class="hero-big-time">${heroJourney.departureTime}</span>
-            ${heroJourney.arrivalTime ? `<span class="hero-arr-time">➔ ${heroJourney.arrivalTime}</span>` : ''}
-          </div>
-          <div class="hero-subline">
-            <span>➔ ${heroDestName}</span>
-          </div>
-          <div class="hero-subline">
-            ${heroJourney.duration > 0 ? `<span>⏱ ${heroJourney.duration}${minWord}</span>` : ''}
-            ${heroFareBadge}
-          </div>
-          ${followingJourneys && followingJourneys.length > 0 ? `
-            <div class="hero-following">
-              <span>${I18N.ui.following[currentLang] || I18N.ui.following.en}</span>
-              ${followingJourneys.map(fj => `<span class="hero-next-chip">${fj.departureTime}</span>`).join('')}
-            </div>
-          ` : ''}
-        </div>
-
-        <!-- Card 2: Where to Board -->
-        <div class="hero-card where-card">
-          <div class="hero-card-header">
-            <span class="hero-pill where-pill">📍 ${boardingTitle}</span>
-          </div>
-          <div>
-            <div class="hero-stop-main">${fromStopName}</div>
-            ${showJpSub ? `<div class="hero-stop-jp">${fromStopJp}</div>` : ''}
-          </div>
-          ${bayText ? `<div class="hero-bay-row"><span class="hero-bay-badge">🚏 ${bayText}</span></div>` : ''}
-          <a class="hero-map-btn" href="${mapUrl}" target="_blank" rel="noopener">📍 ${stopMapLabel}</a>
-        </div>
+    const wmo = decodeWmo(wx.code, currentLang);
+    const temp = `${wx.temp.toFixed(1)}°C`;
+    const wind = `💨 ${wx.wind.toFixed(1)} m/s`;
+    const snowPart = wx.snowToday > 0 ? `<span>❄️ ${wx.snowToday.toFixed(1)} cm ${UI.wxTodaySnow[currentLang]}</span>` : '';
+    return `
+      <div class="wx-strip">
+        <span class="wx-main">${wmo.icon} ${wmo.text} · ${temp}</span>
+        <span class="wx-stats">
+          <span>${wind}</span>
+          ${snowPart}
+          <span class="wx-elev">~${r.elev}m</span>
+        </span>
       </div>
     `;
-    renderBoardingMap({ route, fromStopObj, boardingStopId, isStationOrigin });
-    trackAnalyticsEvent('transit_view', { route, stopId: boardingStopId });
   }
 
-  function renderTimetable() {
-    const route = document.getElementById('routeSelect').value;
-    const dir = document.getElementById('dirSelect').value;
-    const selectedDay = document.getElementById('daySelect').value;
-    const boardingStopId = document.getElementById('stopSelect').value;
-    const destSelect = document.getElementById('destSelect');
-    const destStopId = destSelect ? destSelect.value : 'TERMINUS';
-    const container = document.getElementById('scheduleContainer');
+  function escapeHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, s => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[s]));
+  }
 
-    renderRouteBanner(route, currentLang);
-
-    const isLoopSelection = /LOOP/i.test(normalizeKey(dir));
-    const routeSchedules = cache[currentMode].schedules.filter(s => {
-      if (normalizeKey(s.routeCode) !== normalizeKey(route)) return false;
-      if (isLoopSelection) {
-        return /LOOP/i.test(normalizeKey(s.direction));
-      }
-      return normalizeKey(s.direction) === normalizeKey(dir);
+  function renderGrid() {
+    const grid = document.getElementById('resortGrid');
+    const items = RESORTS.filter(r => {
+      if (currentFilter === 'cam') return Boolean(r.camUrl);
+      if (currentFilter === 'yuzawa') return r.area === 'yuzawa';
+      if (currentFilter === 'minami') return r.area === 'minami';
+      return true;
     });
+    grid.innerHTML = items.map(r => {
+      const name = r.names[currentLang] || r.names.en;
+      const showJp = currentLang !== 'jp';
+      const statusMap = { open: 'st-open', sight: 'st-sight', delayed: 'st-delayed', closed: 'st-closed' };
+      const hasFreshStatus = Boolean(r.liveStatus && statusMap[r.liveStatus]);
+      const pillCls = hasFreshStatus ? statusMap[r.liveStatus] : (r.area === 'minami' ? 'area-minami' : 'area-yuzawa');
+      const pillLabel = hasFreshStatus
+        ? (UI.statusLabels[r.liveStatus][currentLang] || UI.statusLabels[r.liveStatus].en)
+        : UI.areaLabels[r.area][currentLang];
+      const baseNote = r.notes[currentLang] || r.notes.en;
+      const overrideNote = r.overrideNotes && (r.overrideNotes[currentLang] || r.overrideNotes.jp || r.overrideNotes.en);
+      const parts = [];
+      if (r.snow) parts.push(`❄️ ${escapeHtml(r.snow)}`);
+      if (r.updated) parts.push(escapeHtml(r.updated));
+      const prefix = parts.length ? `${parts.join(' · ')}${overrideNote ? ' — ' : ''}` : '';
+      const overrideHeader = (parts.length || overrideNote)
+        ? `<div class="override-line">${prefix}${overrideNote ? escapeHtml(overrideNote) : ''}</div>`
+        : '';
+      return `
+        <div class="card">
+          <div class="card-top">
+            <div>
+              <div class="resort-name">${escapeHtml(name)}</div>
+              ${showJp ? `<div class="resort-jp">${escapeHtml(r.names.jp)}</div>` : ''}
+            </div>
+            <span class="area-pill ${pillCls}">${escapeHtml(pillLabel)}</span>
+          </div>
+          ${renderWxStrip(r)}
+          <div class="meta-note">${overrideHeader}${escapeHtml(baseNote)}</div>
+          <div class="btn-row ${r.camUrl ? '' : 'single'}">
+            <a class="btn" href="${r.statusUrl}" target="_blank" rel="noopener noreferrer">${UI.btnStatus[currentLang]}</a>
+            ${r.camUrl ? `<a class="btn btn-cam" href="${r.camUrl}" target="_blank" rel="noopener noreferrer">${UI.btnCam[currentLang]}</a>` : ''}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
 
-    const tripsMap = {};
-    routeSchedules.forEach(item => {
-      const key = `${normalizeKey(item.operatingDays)}__${item.tripNumber}`;
-      if (!tripsMap[key]) tripsMap[key] = [];
-      tripsMap[key].push(item);
+  function applyWeatherPayload(data, tsMs) {
+    const arr = Array.isArray(data) ? data : [data];
+    const next = {};
+    RESORTS.forEach((r, i) => {
+      const item = arr[i];
+      if (!item || !item.current) return;
+      next[r.code] = {
+        temp: Number(item.current.temperature_2m ?? 0),
+        wind: Number(item.current.wind_speed_10m ?? 0),
+        code: Number(item.current.weather_code ?? 3),
+        snowToday: Number(item.daily && item.daily.snowfall_sum ? item.daily.snowfall_sum[0] : 0)
+      };
     });
+    if (Object.keys(next).length === 0) throw new Error('Empty weather response');
+    wxByCode = next;
+    wxState = 'ok';
+    const d = new Date(tsMs);
+    wxUpdatedTime = d.toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Tokyo' });
+    updateWxStatusBar();
+    renderGrid();
+  }
 
-    const journeys = [];
-
-    Object.keys(tripsMap).forEach(key => {
-      let tripStops = tripsMap[key];
-      if (!tripStops || tripStops.length === 0) return;
-
-      if (!matchesDayFilter(tripStops[0].operatingDays, selectedDay)) {
-        return;
-      }
-
-      tripStops.sort((a, b) => parseTimeMins(a.departureTime) - parseTimeMins(b.departureTime));
-
-      const fromIndex = tripStops.findIndex(s => s.stopId === boardingStopId);
-      if (fromIndex === -1) return;
-
-      const fromRecord = tripStops[fromIndex];
-      const depTotal = parseTimeMins(fromRecord.departureTime);
-
-      let toRecord = null;
-      if (tripStops.length > 1) {
-        if (destStopId === 'TERMINUS') {
-          if (tripStops.length - 1 > fromIndex) {
-            toRecord = tripStops[tripStops.length - 1];
-          }
-        } else {
-          const toIndex = tripStops.findIndex((s, idx) => idx > fromIndex && s.stopId === destStopId);
-          if (toIndex !== -1) {
-            toRecord = tripStops[toIndex];
-          }
+  async function fetchLiveWeather(force = false) {
+    if (!force) {
+      try {
+        const cached = JSON.parse(sessionStorage.getItem(WX_CACHE_KEY) || 'null');
+        if (cached && cached.ts && (Date.now() - cached.ts) < WX_CACHE_TTL_MS && cached.data) {
+          applyWeatherPayload(cached.data, cached.ts);
+          return;
         }
-      }
-
-      if (toRecord) {
-        const arrTotal = parseTimeMins(toRecord.departureTime);
-        const durationMins = arrTotal >= depTotal ? arrTotal - depTotal : (arrTotal + 1440) - depTotal;
-
-        journeys.push({
-          tripNumber: fromRecord.tripNumber,
-          operatingDays: fromRecord.operatingDays,
-          departureTime: fromRecord.departureTime,
-          arrivalTime: toRecord.departureTime,
-          duration: durationMins,
-          toStopId: toRecord.stopId,
-          direction: fromRecord.direction,
-          depTotal: depTotal
-        });
-      } else if (tripStops.length === 1 && destStopId === 'TERMINUS') {
-        journeys.push({
-          tripNumber: fromRecord.tripNumber,
-          operatingDays: fromRecord.operatingDays,
-          departureTime: fromRecord.departureTime,
-          arrivalTime: null,
-          duration: 0,
-          toStopId: fromRecord.stopId,
-          direction: fromRecord.direction,
-          depTotal: depTotal
-        });
-      }
-    });
-
-    journeys.sort((a, b) => a.depTotal - b.depTotal);
-
-    if (journeys.length === 0) {
-      const heroEl = document.getElementById('nextBusHeroContainer');
-      if (heroEl) heroEl.innerHTML = '';
-      container.innerHTML = `<div class="notice">${I18N.ui.noDepartures[currentLang] || I18N.ui.noDepartures.en}</div>`;
-      return;
+      } catch (_) {}
     }
 
-    const jstNow = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Tokyo" }));
-    const nowH = jstNow.getHours();
-    const currentMins = (nowH < 4 ? nowH + 24 : nowH) * 60 + jstNow.getMinutes();
-    const nextIndex = journeys.findIndex(j => j.depTotal >= currentMins);
+    wxState = 'loading';
+    updateWxStatusBar();
+    renderGrid();
 
-    const tripWord = I18N.ui.trip[currentLang] || I18N.ui.trip.en;
-    const minWord = I18N.ui.mins[currentLang] || 'min';
-    const nextText = I18N.ui.nextBus[currentLang] || 'NEXT BUS';
-    const mapWord = I18N.ui.map[currentLang] || 'Map ↗';
-    const colKey = stopLangKeys[currentLang] || 'Stop_Name_EN';
+    const lats = RESORTS.map(r => r.lat).join(',');
+    const lons = RESORTS.map(r => r.lon).join(',');
+    const elevs = RESORTS.map(r => r.elev).join(',');
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}&elevation=${elevs}&current=temperature_2m,weather_code,wind_speed_10m,snowfall&daily=snowfall_sum&wind_speed_unit=ms&timezone=Asia%2FTokyo&forecast_days=1`;
 
-    const fromStopObj = resolveStop(currentMode, route, boardingStopId);
-    const isStationOrigin = /湯沢駅|六日町駅|塩沢駅|S-01|KY-03/i.test(boardingStopId) ||
-                            /湯沢駅|六日町駅|塩沢駅/i.test(fromStopObj.Stop_Name_JP || '') ||
-                            /Yuzawa Sta|Muikamachi Sta|Shiozawa Sta/i.test(fromStopObj.Stop_Name_EN || '');
-
-    let platformBadge = '';
-    if (isStationOrigin) {
-      const bayText = getStationBay(route);
-      if (bayText) {
-        platformBadge = `<div class="platform-badge">🚏 ${bayText}</div>`;
-      }
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      if (json && json.error) throw new Error(json.reason || 'API error');
+      const now = Date.now();
+      try { sessionStorage.setItem(WX_CACHE_KEY, JSON.stringify({ ts: now, data: json })); } catch (_) {}
+      applyWeatherPayload(json, now);
+    } catch (_) {
+      wxState = 'err';
+      updateWxStatusBar();
+      renderGrid();
     }
-
-    // Render Dual Hero Cards above timetable
-    const startIdx = nextIndex !== -1 ? nextIndex : 0;
-    renderDualHeroCards({
-      route,
-      fromStopObj,
-      boardingStopId,
-      isStationOrigin,
-      isLoopSelection,
-      destStopId,
-      heroJourney: journeys[startIdx],
-      followingJourneys: journeys.slice(startIdx + 1, startIdx + 3),
-      isTomorrow: nextIndex === -1,
-      currentMins
-    });
-
-    container.innerHTML = journeys.map((j, index) => {
-      const isNext = index === nextIndex;
-      const cardStyle = isNext ? 'border: 2px solid var(--accent); box-shadow: 0 0 10px rgba(56, 189, 248, 0.2);' : '';
-      const nextBadge = isNext ? `<span style="background: var(--accent); color: #0f172a; padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; font-weight: bold; margin-bottom: 4px; display: inline-block;">${nextText}</span><br>` : '';
-
-      const destStop = resolveStop(currentMode, route, j.toStopId);
-      let destName = j.arrivalTime
-        ? (destStop[colKey] || destStop['Stop_Name_EN'] || j.toStopId)
-        : translateDirection(j.direction);
-
-      if (isLoopSelection && destStopId === 'TERMINUS') {
-        destName = getLoopReturnLabel();
-      }
-
-      const fareBadge = formatFareBadge(route, fromStopObj, destStop);
-      const mapUrl = destStop.Google_Maps_URL;
-      const mapLink = mapUrl ? `<a class="map-link" href="${mapUrl}" target="_blank" rel="noopener">${mapWord}</a>` : '';
-
-      const timeHtml = j.arrivalTime
-        ? `<div style="display: flex; align-items: baseline; gap: 6px;">
-             <span class="time">${j.departureTime}</span>
-             <span style="color: var(--text-muted); font-size: 0.85rem;">➔</span>
-             <span style="font-size: 1.15rem; font-weight: 600; color: #e2e8f0;">${j.arrivalTime}</span>
-           </div>`
-        : `<div style="display: flex; align-items: baseline; gap: 6px;">
-             <span class="time">${j.departureTime}</span>
-           </div>`;
-
-      return `
-        <div class="card" style="${cardStyle}" ${isNext ? 'id="next-bus"' : ''}>
-          <div class="card-main">
-            <div class="time-col">
-              ${nextBadge}
-              ${timeHtml}
-              <span class="trip-badge">
-                ${j.duration > 0 ? `⏱ ${j.duration}${minWord} · ` : ''}${tripWord} #${j.tripNumber} · ${translateDays(j.operatingDays)}
-              </span>
-              ${platformBadge}
-            </div>
-            <div class="info-col">
-              <div class="stop-name">➔ ${destName}</div>
-              <div class="details">${fareBadge} ${mapLink}</div>
-            </div>
-          </div>
-        </div>
-      `;
-    }).join('');
-  }
-
-  // --- 4. SEARCH ENGINE ---
-
-  const searchInput = document.getElementById('searchInput');
-  const searchDropdown = document.getElementById('searchDropdown');
-  const clearSearchBtn = document.getElementById('clearSearch');
-
-  searchInput.addEventListener('input', async (e) => {
-    const rawQ = e.target.value.toLowerCase().trim();
-    if (!rawQ) {
-      searchDropdown.style.display = 'none';
-      clearSearchBtn.style.display = 'none';
-      return;
-    }
-    clearSearchBtn.style.display = 'block';
-
-    await loadDataForMode(currentMode);
-
-    const activeStops = (cache[currentMode].rawStops || []).filter(s => isRouteActive(s.Route_Code || ''));
-    const q = rawQ
-      .replace(/iwahara/g, 'iwappara')
-      .replace(/joukoku/g, 'jokoku')
-      .replace(/toukamachi/g, 'tokamachi')
-      .replace(/이와하라/g, '이와파라');
-
-    const scored = [];
-    activeStops.forEach(stop => {
-      const routeTitle = translateRoute(stop.Route_Code || '').toLowerCase();
-      const stopNames = [stop.Stop_Name_EN, stop.Stop_Name_JP, stop.Stop_Name_ZH_TR, stop.Stop_Name_ZH_SI, stop.Stop_Name_KO]
-        .filter(Boolean)
-        .map(n => n.toLowerCase());
-      let score = 0;
-      if (stopNames.some(n => n === q)) score = 4;
-      else if (stopNames.some(n => n.startsWith(q))) score = 3;
-      else if (stopNames.some(n => n.includes(q))) score = 2;
-      else if (routeTitle.includes(q)) score = 1;
-      if (score > 0) scored.push({ stop, score });
-    });
-
-    scored.sort((a, b) => b.score - a.score);
-    renderSearchResults(scored.map(item => item.stop));
-  });
-
-  function renderSearchResults(matches) {
-    if (matches.length === 0) {
-      searchDropdown.innerHTML = `<div class="search-item"><div class="search-item-sub">No matching stops found in ${currentMode === 'winter' ? 'Winter Shuttles' : 'Public Transit'}.</div></div>`;
-      searchDropdown.style.display = 'block';
-      return;
-    }
-
-    const uniqueMatches = [];
-    const seenKeys = new Set();
-    matches.forEach(m => {
-      const compositeKey = `${m.Route_Code || ''}__${m.Stop_ID}`;
-      if (!seenKeys.has(compositeKey)) {
-        seenKeys.add(compositeKey);
-        uniqueMatches.push(m);
-      }
-    });
-
-    searchDropdown.innerHTML = uniqueMatches.slice(0, 15).map(stop => {
-      const primaryName = stop[stopLangKeys[currentLang]] || stop.Stop_Name_EN;
-      const routeName = translateRoute(stop.Route_Code || '');
-      const safeRoute = (stop.Route_Code || '').replace(/'/g, "\\'");
-      const safeStop = (stop.Stop_ID || '').replace(/'/g, "\\'");
-      return `
-        <div class="search-item" onclick="selectSearchMatch('${safeRoute}', '${safeStop}')">
-          <div>
-            <div class="search-item-main">${primaryName}</div>
-            <div class="search-item-sub">${stop.Stop_Name_JP || ''}</div>
-          </div>
-          <div class="search-badge">${routeName}</div>
-        </div>
-      `;
-    }).join('');
-    searchDropdown.style.display = 'block';
-  }
-
-  window.selectSearchMatch = function(routeCode, stopId) {
-    searchDropdown.style.display = 'none';
-    searchInput.value = '';
-    clearSearchBtn.style.display = 'none';
-
-    const routeSelect = document.getElementById('routeSelect');
-    const rNorm = normalizeKey(routeCode);
-    const matchingRouteOpt = Array.from(routeSelect.options).find(o => normalizeKey(o.value) === rNorm)
-      || (rNorm === 'KAGURA_NAEBA' ? Array.from(routeSelect.options).find(o => normalizeKey(o.value) === 'KAGURA_EXPRESS' || normalizeKey(o.value) === 'KAGURA_LOCAL') : null);
-    if (matchingRouteOpt) {
-      routeSelect.value = matchingRouteOpt.value;
-    }
-
-    const activeRoute = routeSelect.value;
-    const stopSchedules = cache[currentMode].schedules.filter(s => s.routeCode === activeRoute && s.stopId === stopId);
-
-    const preferredSched = stopSchedules.find(s => /OUTBOUND|FROM_STATION|TO_RESORT|LOOP/i.test(normalizeKey(s.direction))) || stopSchedules[0];
-    const targetDir = preferredSched ? preferredSched.direction : null;
-
-    populateDirections(false);
-
-    if (targetDir) {
-      document.getElementById('dirSelect').value = targetDir;
-      populateDaysAndStops(false);
-    }
-
-    const destSelect = document.getElementById('destSelect');
-    const stopSelect = document.getElementById('stopSelect');
-
-    if (destSelect && stopSelect) {
-      if (stopSelect.value !== stopId && Array.from(destSelect.options).some(o => o.value === stopId)) {
-        destSelect.value = stopId;
-      } else {
-        stopSelect.value = stopId;
-        destSelect.value = 'TERMINUS';
-      }
-    }
-
-    renderTimetable();
-  };
-
-  clearSearchBtn.addEventListener('click', () => {
-    searchInput.value = '';
-    searchDropdown.style.display = 'none';
-    clearSearchBtn.style.display = 'none';
-  });
-
-  document.addEventListener('click', (e) => {
-    if (!e.target.closest('.search-wrapper')) searchDropdown.style.display = 'none';
-  });
-
-  document.getElementById('langSelect').addEventListener('change', (e) => {
-    currentLang = e.target.value;
-    updateStaticUI();
-    populateRoutes(true);
-  });
-
-  async function handleUrlParams() {
-    const params = new URLSearchParams(window.location.search);
-    const mode = params.get('mode');
-    const route = params.get('route');
-    const stop = params.get('stop');
-    const dest = params.get('dest');
-    const dir = params.get('dir');
-    const day = params.get('day');
-
-    if (mode && (mode === 'winter' || mode === 'public')) {
-      if (currentMode !== mode) await switchMode(mode);
-    }
-
-    if (route) {
-      const routeSelect = document.getElementById('routeSelect');
-      const normRoute = normalizeKey(route);
-      const match = Array.from(routeSelect.options).find(opt => normalizeKey(opt.value) === normRoute);
-      if (match) {
-        routeSelect.value = match.value;
-        populateDirections(false);
-      }
-    }
-
-    if (dir) {
-      const dirSelect = document.getElementById('dirSelect');
-      const normDir = normalizeKey(dir);
-      const match = Array.from(dirSelect.options).find(opt => normalizeKey(opt.value) === normDir);
-      if (match) {
-        dirSelect.value = match.value;
-        populateDaysAndStops(false);
-      }
-    }
-
-    if (day) {
-      const daySelect = document.getElementById('daySelect');
-      const normDay = normalizeKey(day);
-      const match = Array.from(daySelect.options).find(opt => normalizeKey(opt.value) === normDay);
-      if (match) daySelect.value = match.value;
-    }
-
-    if (stop) {
-      const stopSelect = document.getElementById('stopSelect');
-      const match = Array.from(stopSelect.options).find(opt => opt.value.trim() === stop.trim());
-      if (match) stopSelect.value = match.value;
-    }
-
-    if (dest) {
-      const destSelect = document.getElementById('destSelect');
-      if (destSelect) {
-        const match = Array.from(destSelect.options).find(opt => opt.value.trim() === dest.trim());
-        if (match) destSelect.value = match.value;
-      }
-    }
-
-    renderTimetable();
-  }
-
-  // Keep Next Bus countdown live every 30s
-  setInterval(() => {
-    if (cache[currentMode].loaded) renderTimetable();
-  }, 30000);
-
-  // --- 5. INITIALIZATION ---
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch(err => console.error('SW Error:', err));
-    });
   }
 
   document.getElementById('langSelect').value = currentLang;
-
-  updateStaticUI();
-  switchMode(currentMode).then(() => {
-    handleUrlParams();
+  document.getElementById('langSelect').addEventListener('change', (e) => {
+    currentLang = e.target.value;
+    applyUI();
   });
-</script>  
-  
+  document.getElementById('wxRefreshBtn').addEventListener('click', () => fetchLiveWeather(true));
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentFilter = btn.getAttribute('data-filter');
+      renderGrid();
+    });
+  });
+
+  // Quote-safe CSV parser (handles commas, quotes, and line breaks inside cells)
+  function parseCsvRows(text) {
+    const rows = [];
+    let row = [];
+    let cell = '';
+    let inQuotes = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      const next = text[i + 1];
+      if (inQuotes) {
+        if (ch === '"' && next === '"') { cell += '"'; i++; }
+        else if (ch === '"') { inQuotes = false; }
+        else { cell += ch; }
+      } else {
+        if (ch === '"') { inQuotes = true; }
+        else if (ch === ',') { row.push(cell.trim()); cell = ''; }
+        else if (ch === '\n') { row.push(cell.trim()); rows.push(row); row = []; cell = ''; }
+        else if (ch !== '\r') { cell += ch; }
+      }
+    }
+    if (cell.length || row.length) { row.push(cell.trim()); rows.push(row); }
+    return rows;
+  }
+
+  function isFreshTimestamp(raw) {
+    if (!raw) return false;
+    const norm = String(raw).trim().replace(/\//g, '-');
+    // Accept YYYY-MM-DD [HH:MM(:SS)] or MM/DD/YYYY [HH:MM(:SS)] (treated as JST +09:00)
+    let y, mo, d, hh, mi;
+    let m = norm.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2}))?/);
+    if (m) {
+      [, y, mo, d, hh, mi] = m;
+    } else if ((m = norm.match(/^(\d{1,2})-(\d{1,2})-(\d{4})(?:[ T](\d{1,2}):(\d{2}))?/))) {
+      const a = Number(m[1]), b = Number(m[2]);
+      // Treat as MM-DD-YYYY (Google Sheets US locale) unless first number > 12 (DD-MM-YYYY)
+      if (a > 12 && b <= 12) { d = m[1]; mo = m[2]; } else { mo = m[1]; d = m[2]; }
+      y = m[3]; hh = m[4]; mi = m[5];
+    } else {
+      return false;
+    }
+    const pad = n => String(n).padStart(2, '0');
+    const iso = `${y}-${pad(mo)}-${pad(d)}T${pad(hh || '23')}:${pad(mi || '59')}:00+09:00`;
+    const ts = Date.parse(iso);
+    if (Number.isNaN(ts)) return false;
+    const ageHours = (Date.now() - ts) / 3600000;
+    return ageHours >= -24 && ageHours <= STATUS_TTL_HOURS;
+  }
+
+  // Optional live Google Sheet CSV override (no scripts needed; leave STATUS_SHEET_CSV blank to disable)
+  // Expected columns: Resort_Code, Resort_JP, Status, Note_JP, Note_EN, Note_ZH_TR, Note_ZH_SI, Note_KO, Snow_Depth, Updated
+  const DEBUG_MODE = new URLSearchParams(location.search).get('debug') === '1';
+  function showDebug(lines) {
+    if (!DEBUG_MODE) return;
+    let box = document.getElementById('alertDebugBox');
+    if (!box) {
+      box = document.createElement('pre');
+      box.id = 'alertDebugBox';
+      box.style.cssText = 'background:#0f172a;color:#7dd3fc;border:1px solid #38bdf8;border-radius:10px;padding:12px;font-size:12px;white-space:pre-wrap;word-break:break-all;margin:0 0 14px;';
+      const grid = document.getElementById('resortGrid');
+      grid.parentNode.insertBefore(box, grid);
+    }
+    box.textContent = lines.join('\n');
+  }
+
+  // Optional automated fallback generated by .github/workflows/update_yuzawa_ski.yml
+  // Loads official Yuzawa Town data (snow depth, timestamp, status) behind the Alerts Sheet.
+  const OFFICIAL_JSON_URL = './yuzawa_snow.json';
+  const sheetOverrideCodes = new Set();
+
+  function applyOfficialFallback() {
+    return fetch(OFFICIAL_JSON_URL + '?_t=' + Date.now(), { cache: 'no-store' })
+      .then(r => (r.ok ? r.json() : null))
+      .then(data => {
+        if (!data || !data.resorts) return;
+        Object.entries(data.resorts).forEach(([code, entry]) => {
+          if (sheetOverrideCodes.has(code)) return; // Manual Sheet always takes priority
+          const target = RESORTS.find(x => x.code === code);
+          if (!target) return;
+          const st = (entry.status || '').toLowerCase().trim();
+          const isPersistent = st === 'open' || st === 'sight' || st === 'delayed';
+          const isTemporary = st === 'closed';
+          const isFresh = isFreshTimestamp(entry.updated || '');
+          if (isPersistent || (isTemporary && isFresh)) {
+            target.liveStatus = st;
+          }
+          if (entry.snow && !target.snow) target.snow = entry.snow;
+          if (entry.updated && !target.updated) target.updated = entry.updated;
+          if (entry.note_jp && !target.overrideNotes && (isPersistent || (isTemporary && isFresh))) {
+            target.overrideNotes = { jp: entry.note_jp, en: '', zh_tr: '', zh_si: '', ko: '' };
+          }
+        });
+        renderGrid();
+      })
+      .catch(() => {}); // Silent no-op if yuzawa_snow.json has not been generated yet
+  }
+
+  if (STATUS_SHEET_CSV) {
+    const csvUrl = STATUS_SHEET_CSV + (STATUS_SHEET_CSV.includes('?') ? '&' : '?') + '_t=' + Date.now();
+    showDebug(['[DEBUG] Fetching:', csvUrl]);
+    fetch(csvUrl, { cache: 'no-store' }).then(r => {
+      if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + r.statusText);
+      return r.text().then(csv => ({ status: r.status, csv }));
+    }).then(({ status, csv }) => {
+      const allRows = parseCsvRows(csv);
+      const header = allRows[0] || [];
+      const rows = allRows.slice(1);
+      const dbg = [
+        `[DEBUG] HTTP ${status} | Total rows (incl header): ${allRows.length}`,
+        `Header: ${header.join(' | ')}`
+      ];
+      let applied = 0;
+      rows.forEach((cols, idx) => {
+        const code = (cols[0] || '').toUpperCase();
+        const target = RESORTS.find(x => x.code === code);
+        if (!target) {
+          if (idx === 0) dbg.push(`Row 2 unmatched code: "${code}"`);
+          return;
+        }
+        const statusRaw = (cols[2] || '').toLowerCase().trim();
+        const updatedRaw = (cols[9] || '').trim();
+        const isPersistent = statusRaw === 'open' || statusRaw === 'sight' || statusRaw === 'delayed';
+        const isTemporary = statusRaw === 'closed';
+        const isFresh = isFreshTimestamp(updatedRaw);
+        if (statusRaw || updatedRaw || cols[3]) {
+          dbg.push(`Row ${idx + 2} ${code}: status="${statusRaw}" updated="${updatedRaw}" fresh=${isFresh} cols=${cols.length}`);
+        }
+        // open / sight / delayed stay visible until cleared; closed auto-expires after STATUS_TTL_HOURS
+        if (isPersistent || (isTemporary && isFresh)) {
+          target.liveStatus = statusRaw;
+          sheetOverrideCodes.add(code);
+          applied++;
+        } else if (isTemporary && !isFresh) {
+          return; // Expired sudden alert falls back cleanly to neutral area tag
+        } else if (!isFresh) {
+          return; // Note-only row without open/sight/delayed status also expires after STATUS_TTL_HOURS
+        }
+        const notes = {
+          jp: cols[3] || '',
+          en: cols[4] || '',
+          zh_tr: cols[5] || '',
+          zh_si: cols[6] || '',
+          ko: cols[7] || ''
+        };
+        if (Object.values(notes).some(Boolean)) target.overrideNotes = notes;
+        if (cols[8]) target.snow = cols[8];
+        if (updatedRaw) target.updated = updatedRaw;
+      });
+      dbg.push(`Applied status count: ${applied}`);
+      showDebug(dbg);
+      renderGrid();
+    }).catch(err => {
+      console.warn('Alert CSV load failed:', err);
+      showDebug(['[DEBUG] Fetch failed:', String(err)]);
+    }).finally(() => applyOfficialFallback());
+  } else {
+    showDebug(['[DEBUG] STATUS_SHEET_CSV is blank!']);
+    applyOfficialFallback();
+  }
+
+  applyUI();
+  fetchLiveWeather(false);
+</script>
 </body>
 </html>
