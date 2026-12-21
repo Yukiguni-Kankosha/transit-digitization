@@ -438,15 +438,35 @@
       opacity: 0.9;
       transform: translateX(2px);
     }
+    .services-nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+    .services-nav-btn.secondary {
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+    }
+    .services-nav-btn.secondary:hover {
+      background: rgba(56, 189, 248, 0.24);
+      color: #bae6fd;
+    }
     @media (max-width: 480px) {
       .services-nav-banner {
         flex-direction: column;
         align-items: stretch;
         padding: 12px;
       }
+      .services-nav-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        margin-top: 4px;
+      }
       .services-nav-btn {
         justify-content: center;
-        margin-top: 4px;
       }
     }
 
@@ -776,10 +796,16 @@
         <span id="servicesNavSub">Luggage storage, day-use onsen, taxi plans & town map</span>
       </div>
     </div>
-    <a id="servicesNavBtnLink" href="https://yukiguni-kankosha.github.io/services/" class="services-nav-btn">
-      <span id="servicesNavBtn">View Guide</span>
-      <span>→</span>
-    </a>
+    <div class="services-nav-actions">
+      <a id="skiNavBtnLink" href="https://yukiguni-kankosha.github.io/services/ski/" class="services-nav-btn secondary">
+        <span>🎿</span>
+        <span id="skiNavBtn">Ski Status &amp; Cams</span>
+      </a>
+      <a id="servicesNavBtnLink" href="https://yukiguni-kankosha.github.io/services/" class="services-nav-btn">
+        <span id="servicesNavBtn">View Guide</span>
+        <span>→</span>
+      </a>
+    </div>
   </div>
 
   <!-- Multi-Language Search -->
@@ -1040,6 +1066,13 @@
         zh_tr: '查看指南',
         zh_si: '查看指南',
         ko: '안내 보기'
+      },
+      skiNavBtn: {
+        en: 'Ski Status & Cams',
+        jp: 'スキー場・カメラ',
+        zh_tr: '滑雪場・即時影像',
+        zh_si: '滑雪场・实时画面',
+        ko: '스키장·카메라'
       }
     },
     days: {
@@ -1297,6 +1330,12 @@
     if (subEl && I18N.ui.servicesNavSub) subEl.textContent = I18N.ui.servicesNavSub[currentLang] || I18N.ui.servicesNavSub.en;
     if (btnEl && I18N.ui.servicesNavBtn) btnEl.textContent = I18N.ui.servicesNavBtn[currentLang] || I18N.ui.servicesNavBtn.en;
 
+    const skiBtnEl = document.getElementById('skiNavBtn');
+    const skiLinkEl = document.getElementById('skiNavBtnLink');
+    if (skiBtnEl && I18N.ui.skiNavBtn) skiBtnEl.textContent = I18N.ui.skiNavBtn[currentLang] || I18N.ui.skiNavBtn.en;
+    if (skiLinkEl) {
+      skiLinkEl.href = `https://yukiguni-kankosha.github.io/services/ski/?lang=${currentLang}`;
+    }
     if (linkEl) {
       linkEl.href = `https://yukiguni-kankosha.github.io/services/?lang=${currentLang}`;
     }
