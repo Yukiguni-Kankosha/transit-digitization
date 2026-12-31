@@ -20,6 +20,7 @@
       --card-bg: #1e293b;
       --border: #334155;
       --text: #f8fafc;
+      --text-main: var(--text);
       --text-muted: #94a3b8;
       --accent: #38bdf8;
       --accent-hover: #0284c7;
@@ -851,24 +852,635 @@
       border-top: 1px solid var(--border);
       text-align: center;
     }
+  
+    /* Compact Collapsible Schedule Type Pill */
+    .day-filter-details {
+      grid-column: span 2;
+      background: transparent;
+    }
+    .day-filter-summary {
+      list-style: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+    .day-filter-summary::-webkit-details-marker { display: none; }
+    .day-filter-summary:hover { border-color: var(--accent); color: var(--text); }
+    .day-filter-caret { font-size: 0.7rem; color: var(--text-muted); transition: transform 0.15s ease; }
+    .day-filter-details[open] .day-filter-caret { transform: rotate(180deg); }
+    .day-filter-body { margin-top: 8px; display: flex; flex-direction: column; gap: 4px; }
+
+    /* Compact Single-Language Collapsible Alert Strips */
+    .transit-alert-box.compact-alert {
+      display: block;
+      padding: 0;
+      margin-bottom: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+    .compact-alert > summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 40px 9px 12px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #fbbf24;
+      line-height: 1.35;
+    }
+    .compact-alert > summary::-webkit-details-marker { display: none; }
+    .compact-alert-caret {
+      font-size: 0.7rem;
+      color: #fbbf24;
+      opacity: 0.8;
+      margin-left: auto;
+      flex-shrink: 0;
+      transition: transform 0.15s ease;
+    }
+    .compact-alert[open] .compact-alert-caret { transform: rotate(180deg); }
+    .compact-alert-body {
+      padding: 0 14px 11px 36px;
+      font-size: 0.8rem;
+      line-height: 1.45;
+      color: #cbd5e1;
+      border-top: 1px solid rgba(245, 158, 11, 0.18);
+      padding-top: 8px;
+    }
+    .compact-alert .alert-close-btn {
+      position: absolute;
+      top: 5px;
+      right: 8px;
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 1.25rem;
+      line-height: 1;
+      padding: 4px 6px;
+      cursor: pointer;
+    }
+    .compact-alert .alert-close-btn:hover { color: #f8fafc; }
+
+  
+    /* Compact Clickable Station Map Preview Card */
+    .station-map-preview-card {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--card-bg);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      cursor: pointer;
+      text-align: left;
+      color: var(--text);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .station-map-preview-card:hover,
+    .station-map-preview-card:active {
+      border-color: var(--accent);
+      background: rgba(30, 41, 59, 0.96);
+    }
+    .station-map-thumb {
+      width: 96px;
+      height: 62px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+      background: #0f172a;
+    }
+    .station-map-preview-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1;
+    }
+    .station-map-preview-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.25;
+    }
+    .station-map-preview-sub {
+      font-size: 0.76rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .station-map-preview-arrow {
+      font-size: 1rem;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+  
+    /* Header controls wrapper (Theme toggle + Language select) */
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .theme-toggle-btn {
+      background: var(--card-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.95rem;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .theme-toggle-btn:hover { border-color: var(--accent); }
+
+    /* High-Contrast Light Theme (outdoor / snowy glare readability) */
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --card-bg: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --fare-badge: #047857;
+    }
+    [data-theme="light"] .search-dropdown {
+      background: #ffffff;
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.16);
+    }
+    [data-theme="light"] .search-item:hover { background: #e2e8f0; }
+    [data-theme="light"] .search-badge { background: #e0f2fe; color: #0369a1; }
+    [data-theme="light"] .mode-btn.active { color: #ffffff; }
+    [data-theme="light"] .hero-card {
+      background: linear-gradient(145deg, #e0f2fe 0%, #ffffff 100%);
+      border-color: rgba(2, 132, 199, 0.5);
+      box-shadow: 0 6px 16px -6px rgba(15, 23, 42, 0.12);
+    }
+    [data-theme="light"] .hero-card.where-card {
+      background: linear-gradient(145deg, #d1fae5 0%, #ffffff 100%);
+      border-color: rgba(5, 150, 105, 0.45);
+    }
+    [data-theme="light"] .hero-pill { color: #ffffff; }
+    [data-theme="light"] .hero-pill.where-pill { background: #059669; color: #ffffff; }
+    [data-theme="light"] .hero-big-time,
+    [data-theme="light"] .hero-stop-main { color: #0f172a; }
+    [data-theme="light"] .hero-arr-time,
+    [data-theme="light"] .hero-subline { color: #334155; }
+    [data-theme="light"] .hero-countdown { color: #0369a1; }
+    [data-theme="light"] .hero-bay-badge {
+      color: #065f46;
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(5, 150, 105, 0.4);
+    }
+    [data-theme="light"] .hero-next-chip {
+      background: rgba(2, 132, 199, 0.12);
+      color: #0369a1;
+      border-color: rgba(2, 132, 199, 0.35);
+    }
+    [data-theme="light"] .hero-map-btn { color: #ffffff; background: #059669; }
+    [data-theme="light"] .hero-map-btn:hover { background: #047857; }
+    [data-theme="light"] .hero-map-btn.secondary {
+      background: #e2e8f0;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      box-shadow: none;
+    }
+    [data-theme="light"] .route-meta-banner {
+      background: #ffffff;
+      border-color: #cbd5e1;
+    }
+    [data-theme="light"] .card-disclaimer { color: #334155; }
+    [data-theme="light"] .day-filter-summary {
+      background: #ffffff;
+      color: #334155;
+    }
+    [data-theme="light"] .transit-alert-box {
+      background: #fffbeb;
+      border-color: #fcd34d;
+      border-left-color: #d97706;
+    }
+    [data-theme="light"] .compact-alert > summary { color: #92400e; }
+    [data-theme="light"] .compact-alert-caret { color: #92400e; }
+    [data-theme="light"] .compact-alert-body {
+      color: #451a03;
+      border-top-color: rgba(217, 119, 6, 0.25);
+    }
+    [data-theme="light"] .compact-alert .alert-close-btn { color: #92400e; }
+    [data-theme="light"] .station-map-preview-card:hover,
+    [data-theme="light"] .station-map-preview-card:active {
+      background: #f8fafc;
+    }
+    [data-theme="light"] .station-map-thumb { background: #e2e8f0; }
+    [data-theme="light"] .map-card { background: #ffffff; }
+    [data-theme="light"] #stationShortcutTip {
+      background: #e0f2fe !important;
+      border-color: rgba(2, 132, 199, 0.35) !important;
+      color: #0f172a !important;
+    }
+    [data-theme="light"] .services-nav-banner { background: #ffffff; }
+
+  
+    /* Compact single-row Services & Ski strip */
+    .services-nav-banner.compact-services {
+      padding: 6px 10px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: nowrap;
+    }
+    .services-nav-banner.compact-services .services-nav-content {
+      display: none;
+    }
+    .services-nav-banner.compact-services .services-nav-actions {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 0;
+    }
+    .services-nav-banner.compact-services .services-nav-btn {
+      width: 100%;
+      justify-content: center;
+      padding: 7px 10px;
+      font-size: 0.8rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Compact filter pills row (All routes + Day) */
+    .filter-pills-row {
+      grid-column: span 2;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: flex-start;
+    }
+    .route-filter-details {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .route-filter-details[open] {
+      flex-basis: 100%;
+    }
+    .route-filter-body {
+      margin-top: 8px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 460px) {
+      .route-filter-body { grid-template-columns: 1fr; }
+    }
+    .day-filter-details[open] {
+      flex-basis: 100%;
+    }
+    .route-filter-summary-text {
+      max-width: 190px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+  
+    /* Complete Light-Mode Contrast Fixes (eliminate dark bleed) */
+    [data-theme="light"] .services-nav-banner {
+      background: #ffffff;
+      border-color: #cbd5e1;
+    }
+    [data-theme="light"] .services-nav-btn {
+      background: #0284c7;
+      color: #ffffff;
+      border: 1px solid #0284c7;
+    }
+    [data-theme="light"] .services-nav-btn.secondary {
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #7dd3fc;
+    }
+    [data-theme="light"] .services-nav-btn.secondary:hover {
+      background: #bae6fd;
+      color: #075985;
+    }
+    [data-theme="light"] .resort-quick-bar {
+      background: #ffffff;
+      border-color: #cbd5e1;
+    }
+    [data-theme="light"] .resort-quick-label {
+      color: #334155;
+    }
+    [data-theme="light"] .resort-pill {
+      background: #f1f5f9;
+      color: #0f172a;
+      border-color: #cbd5e1;
+    }
+    [data-theme="light"] .resort-pill:hover {
+      background: #e0f2fe;
+      color: #0369a1;
+      border-color: #0284c7;
+    }
+    [data-theme="light"] .resort-pill.active {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #0284c7;
+    }
+    [data-theme="light"] .badge-fare {
+      background: #ecfdf5;
+      color: #065f46;
+      border-color: #6ee7b7;
+    }
+    [data-theme="light"] .badge-info {
+      background: #e0f2fe;
+      color: #0369a1;
+      border-color: #7dd3fc;
+    }
+    [data-theme="light"] .badge-warn {
+      background: #fffbeb;
+      color: #92400e;
+      border-color: #fcd34d;
+    }
+    [data-theme="light"] .badge-link {
+      background: #ecfdf5;
+      color: #047857;
+      border-color: #6ee7b7;
+    }
+    [data-theme="light"] .route-stops-label { color: #0369a1; }
+    [data-theme="light"] .route-stops-strip {
+      border-top-color: #e2e8f0;
+    }
+    [data-theme="light"] .route-stop-pill {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      color: #1e293b;
+    }
+    [data-theme="light"] .route-stop-pill:hover {
+      background: #e0f2fe;
+      border-color: #0284c7;
+      color: #0369a1;
+    }
+    [data-theme="light"] .route-stop-pill.active {
+      background: #e0f2fe;
+      border-color: #0284c7;
+      color: #0369a1;
+    }
+    [data-theme="light"] .map-header,
+    [data-theme="light"] .map-footer-note {
+      background: #f8fafc;
+      color: #475569;
+    }
+    [data-theme="light"] .map-btn {
+      background: #e0f2fe;
+      color: #0369a1;
+      border-color: #7dd3fc;
+    }
+    [data-theme="light"] .map-btn.active {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #0284c7;
+    }
+    [data-theme="light"] .map-btn.gps {
+      background: #ecfdf5;
+      color: #065f46;
+      border-color: #6ee7b7;
+    }
+    [data-theme="light"] .map-btn.station-map {
+      background: #fffbeb;
+      color: #92400e;
+      border-color: #fcd34d;
+    }
+    [data-theme="light"] .station-map-header,
+    [data-theme="light"] .station-map-footer {
+      background: #f8fafc;
+      color: #0f172a;
+    }
+    [data-theme="light"] .station-map-close:hover {
+      background: rgba(15, 23, 42, 0.08);
+    }
+    [data-theme="light"] .card {
+      background: #ffffff;
+      border-color: #cbd5e1;
+      color: #0f172a;
+    }
+    [data-theme="light"] .stops-filter-details {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    [data-theme="light"] .stops-filter-details[open] {
+      flex-basis: 100%;
+    }
+    .stops-filter-details {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    .stops-filter-details[open] {
+      flex-basis: 100%;
+    }
+
+  
+    /* Cross-route "Also served by" quick chips */
+    .also-served-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 12px;
+      padding: 8px 12px;
+      background: rgba(30, 41, 59, 0.75);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.78rem;
+    }
+    .also-served-label {
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-right: 2px;
+    }
+    .also-served-chip {
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .also-served-chip:hover {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+    [data-theme="light"] .also-served-bar {
+      background: #ffffff;
+      border-color: #cbd5e1;
+    }
+    [data-theme="light"] .also-served-chip {
+      background: #e0f2fe;
+      color: #0369a1;
+      border-color: #7dd3fc;
+    }
+    [data-theme="light"] .also-served-chip:hover {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #0284c7;
+    }
+    .search-mode-tag {
+      font-size: 0.72rem;
+      opacity: 0.8;
+      margin-right: 4px;
+    }
+
+  
+    .also-served-chip.is-current {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+      cursor: default;
+    }
+    [data-theme="light"] .also-served-chip.is-current {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #0284c7;
+    }
+
+  
+    /* Collapsible Stops Along Route Strip */
+    .route-stops-details {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .route-stops-summary {
+      list-style: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      font-size: 0.76rem;
+      user-select: none;
+    }
+    .route-stops-summary::-webkit-details-marker { display: none; }
+    .route-stops-caret {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      transition: transform 0.15s ease;
+    }
+    .route-stops-details[open] .route-stops-caret { transform: rotate(180deg); }
+    .route-stops-details .route-stops-strip {
+      margin-top: 6px;
+      padding-top: 0;
+      border-top: none;
+    }
+    [data-theme="light"] .route-stops-details {
+      border-top-color: #e2e8f0;
+    }
+
+  
+    .route-stops-pill-details {
+      flex: 0 0 auto;
+    }
+    .route-stops-pill-details[open] {
+      flex-basis: 100%;
+    }
+    .route-stops-pill-body {
+      margin-top: 8px;
+      padding: 8px 10px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+  
+    /* Collapsible earlier departures (passed buses hidden by default) */
+    .past-trips-details {
+      margin-bottom: 10px;
+    }
+    .past-trips-summary {
+      list-style: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      background: var(--card-bg);
+      border: 1px dashed var(--border);
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+    .past-trips-summary::-webkit-details-marker { display: none; }
+    .past-trips-summary:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+    .past-trips-caret {
+      font-size: 0.7rem;
+      transition: transform 0.15s ease;
+    }
+    .past-trips-details[open] .past-trips-caret { transform: rotate(180deg); }
+    .past-trips-list {
+      margin-top: 8px;
+      opacity: 0.62;
+    }
+    /* Ensure card arrival time stays high contrast in Light Mode */
+    [data-theme="light"] .card span[style*="#e2e8f0"] {
+      color: #0f172a !important;
+    }
+
   </style>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('yuzawa_theme');
+        var prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+        var theme = saved || (prefersLight ? 'light' : 'dark');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body>
 
 <div class="container">
   <header>
     <h1 id="appTitle">🚌 Yuzawa Transit</h1>
-    <select id="langSelect">
-      <option value="en">English</option>
-      <option value="jp">日本語</option>
-      <option value="zh_tr">繁體中文</option>
-      <option value="zh_si">简体中文</option>
-      <option value="ko">한국어</option>
-    </select>
+    <div class="header-controls">
+      <button type="button" id="themeToggleBtn" class="theme-toggle-btn" onclick="toggleTheme()" aria-label="Toggle light or dark theme" title="Light / Dark mode">☀️</button>
+      <select id="langSelect">
+        <option value="en">English</option>
+        <option value="jp">日本語</option>
+        <option value="zh_tr">繁體中文</option>
+        <option value="zh_si">简体中文</option>
+        <option value="ko">한국어</option>
+      </select>
+    </div>
   </header>
 
   <!-- Station Services Triage Callout -->
-  <div class="services-nav-banner">
+  <div class="services-nav-banner compact-services">
     <div class="services-nav-content">
       <span class="services-nav-icon">ℹ️</span>
       <div class="services-nav-text">
@@ -910,57 +1522,89 @@
   <!-- Filter Grid -->
   <div class="controls">
     <div class="control-group">
-      <label id="lblRoute">Route</label>
-      <select id="routeSelect"></select>
-    </div>
-    <div class="control-group">
-      <label id="lblDir">Direction</label>
-      <select id="dirSelect"></select>
-    </div>
-    <div class="control-group">
-      <label id="lblStop">Boarding Stop (From)</label>
+      <label id="lblStop">From</label>
       <select id="stopSelect"></select>
     </div>
     <div class="control-group">
-      <label id="lblDest">Get-Off Stop (To)</label>
+      <label id="lblDest">To</label>
       <select id="destSelect"></select>
     </div>
-    <div class="control-group" style="grid-column: span 2;">
-      <label id="lblDay">Schedule Type (Auto-detected)</label>
-      <select id="daySelect"></select>
+    <div class="filter-pills-row">
+      <details id="dayFilterDetails" class="day-filter-details">
+        <summary class="day-filter-summary">
+          <span>📅</span>
+          <span id="daySummaryText">Day</span>
+          <span class="day-filter-caret">▾</span>
+        </summary>
+        <div class="control-group day-filter-body">
+          <label id="lblDay">Day</label>
+          <select id="daySelect"></select>
+        </div>
+      </details>
+      <details id="routeFilterDetails" class="route-filter-details">
+        <summary class="day-filter-summary">
+          <span>🚌</span>
+          <span id="routeSummaryText" class="route-filter-summary-text">Route</span>
+          <span class="day-filter-caret">▾</span>
+        </summary>
+        <div class="route-filter-body">
+          <div class="control-group">
+            <label id="lblRoute">Route</label>
+            <select id="routeSelect"></select>
+          </div>
+          <div class="control-group">
+            <label id="lblDir">Direction</label>
+            <select id="dirSelect"></select>
+          </div>
+        </div>
+      </details>
+      <details id="routeStopsFilterDetails" class="route-stops-pill-details" style="display:none;">
+        <summary class="day-filter-summary">
+          <span id="routeStopsSummaryText">Stops</span>
+          <span class="day-filter-caret">▾</span>
+        </summary>
+        <div id="routeStopsPillBody" class="route-stops-strip route-stops-pill-body"></div>
+      </details>
     </div>
   </div>
 
   <!-- Route Alerts -->
-  <div id="hakkaisanAlert" class="transit-alert-box" style="display: none;">
-    <div class="alert-icon">⚠️</div>
-    <div class="alert-content">
-      <p class="alert-title"><strong>八海山ロープウェー方面 路線バス運行終了のお知らせ</strong> / Service Notice: Hakkaisan Ropeway</p>
-      <p class="alert-desc">
-        2026年10月1日をもって六日町駅〜八海山スキー場間の路線バス運行は終了しました。平日はAIオンデマンド交通「MOSS」（要予約）、土日祝日はタクシーをご利用ください。<br>
-        <span class="alert-en">Direct bus service from Muikamachi Station to Hakkaisan Ropeway ended on Oct 1, 2026. On weekdays, use on-demand bus "MOSS" (booking required); on weekends/holidays, take a taxi.</span>
-      </p>
-    </div>
-    <button type="button" class="alert-close-btn" onclick="dismissAlert('hakkaisanAlert')" aria-label="Dismiss alert">&times;</button>
-  </div>
+  <details id="hakkaisanAlert" class="transit-alert-box compact-alert" style="display: none;">
+    <summary>
+      <span>⚠️</span>
+      <span id="hakkaisanAlertTitle">Service Notice: Hakkaisan Ropeway bus ended</span>
+      <span class="compact-alert-caret">▾</span>
+    </summary>
+    <button type="button" class="alert-close-btn" onclick="event.preventDefault(); event.stopPropagation(); dismissAlert('hakkaisanAlert')" aria-label="Dismiss alert">&times;</button>
+    <div class="compact-alert-body" id="hakkaisanAlertDesc">Direct bus service from Muikamachi Station to Hakkaisan Ropeway ended on Oct 1, 2026. On weekdays, use on-demand bus "MOSS" (booking required); on weekends/holidays, take a taxi.</div>
+  </details>
 
-  <div id="winterAlert" class="transit-alert-box" style="display: none;">
-    <div class="alert-icon">❄️</div>
-    <div class="alert-content">
-      <p class="alert-title"><strong>2026–2027 冬季シャトルバス運行案内（完全キャッシュレス）</strong> / 2026–2027 Winter Shuttles Notice</p>
-      <p class="alert-desc">
-        運行期間：2026年12月24日〜2027年3月22日。スキー場周遊シャトルバス（ブルー・オレンジ）は<strong>車内での現金およびSuica等の交通系ICカードは利用できません</strong>。事前Web購入（1日100円）または乗車時にクレジットカードタッチ決済／QRコード決済（1回100円）をご利用ください。<br>
-        <span class="alert-en">Active: Dec 24, 2026 – Mar 22, 2027. Resort shuttles (Blue & Orange) are <strong>100% cashless (No Cash / No Suica accepted)</strong>. Buy online (¥100 1-Day Pass) or pay onboard via Credit Card tap / QR Pay (¥100/ride).</span>
-      </p>
-    </div>
-    <button type="button" class="alert-close-btn" onclick="dismissAlert('winterAlert')" aria-label="Dismiss alert">&times;</button>
-  </div>
+  <details id="winterAlert" class="transit-alert-box compact-alert" style="display: none;">
+    <summary>
+      <span>❄️</span>
+      <span id="winterAlertTitle">Blue / Orange Line: Cashless only — No cash / No Suica</span>
+      <span class="compact-alert-caret">▾</span>
+    </summary>
+    <button type="button" class="alert-close-btn" onclick="event.preventDefault(); event.stopPropagation(); dismissAlert('winterAlert')" aria-label="Dismiss alert">&times;</button>
+    <div class="compact-alert-body" id="winterAlertDesc">Active Dec 24, 2026 – Mar 22, 2027. Resort shuttles (Blue & Orange) are 100% cashless. Buy online (¥100 1-Day Pass) or tap a credit card / QR Pay onboard (¥100/ride).</div>
+  </details>
 
   <!-- Route-Level Operational Metadata Banner -->
   <div id="routeMetaContainer"></div>
+  <div id="alsoServedBar" class="also-served-bar" style="display:none;"></div>
 
   <!-- Pinned Dual Hero Cards: Next Bus + Where to Board -->
   <div id="nextBusHeroContainer"></div>
+
+  <!-- Compact Clickable Official Station Map Preview -->
+  <button type="button" id="stationMapPreviewCard" class="station-map-preview-card" onclick="openStationMap()">
+    <img class="station-map-thumb" src="./yuzawa_bus_stop_map_2026-27.webp" alt="Echigo-Yuzawa Winter Bus Stop Map preview" loading="lazy" />
+    <span class="station-map-preview-text">
+      <span class="station-map-preview-title" id="stationMapCardTitle">Echigo-Yuzawa Bus Stop Map (2026–27)</span>
+      <span class="station-map-preview-sub" id="stationMapCardSub">Tap to open &amp; zoom (East / West Exit)</span>
+    </span>
+    <span class="station-map-preview-arrow" aria-hidden="true">↗</span>
+  </button>
 
   <!-- Interactive Boarding Stop Map -->
   <div id="boardingMapSection" class="map-card" style="display:none;">
@@ -1046,7 +1690,14 @@
     routesMaster: { map: {}, loaded: false }
   };
 
-  let currentMode = window.location.hash === '#winter' ? 'winter' : 'public';
+  const _jstNowForMode = new Date(Date.now() + 9 * 3600 * 1000);
+  const _jstMMDD = (_jstNowForMode.getUTCMonth() + 1) * 100 + _jstNowForMode.getUTCDate();
+  const _isWinterSeason = _jstMMDD >= 1224 || _jstMMDD <= 322;
+  let currentMode = window.location.hash === '#winter'
+    ? 'winter'
+    : window.location.hash === '#public'
+      ? 'public'
+      : (_isWinterSeason ? 'winter' : 'public');
 
   const SHEET_BASE_WORK = 'PLACEHOLDER_WORK_URL'; 
   const SHEET_BASE_PERSONAL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vT4XgepABOjpsBX4-KSJ93em-AETYmfY-1VLszziG7MuluSKtLLCG-MYlaTD5hY6t5WZTvx46RBtXep/pub';
@@ -1090,9 +1741,37 @@
       publicBtn: { en: '🚍 Public Transit', jp: '🚍 路線バス', zh_tr: '🚍 路線公車', zh_si: '🚍 路线公交', ko: '🚍 일반 노선버스' },
       routeLabel: { en: 'Route', jp: '路線', zh_tr: '路線', zh_si: '路线', ko: '노선' },
       dirLabel: { en: 'Direction', jp: '方面 / 行き先', zh_tr: '方向', zh_si: '方向', ko: '방향' },
-      dayLabel: { en: 'Schedule Type (Auto-detected)', jp: '運行区分（自動判別）', zh_tr: '運行類別（自動判別）', zh_si: '运行类别（自动判别）', ko: '운행 구분 (자동 감지)' },
-      stopLabel: { en: 'Boarding Stop (From)', jp: '乗車バス停（出発）', zh_tr: '乘車站牌（起點）', zh_si: '乘车站牌（起点）', ko: '탑승 정류장 (출발)' },
-      destLabel: { en: 'Get-Off Stop (To)', jp: '降車バス停（行き先）', zh_tr: '下車站牌（目的地）', zh_si: '下车站牌（目的地）', ko: '하차 정류장 (도착)' },
+      dayLabel: { en: 'Day', jp: '運行区分', zh_tr: '運行類別', zh_si: '运行类别', ko: '운행 구분' },
+      stopLabel: { en: 'From', jp: '出発', zh_tr: '起點', zh_si: '起点', ko: '출발' },
+      destLabel: { en: 'To', jp: '行き先', zh_tr: '目的地', zh_si: '目的地', ko: '도착' },
+      winterAlertTitle: {
+        en: 'Blue / Orange Line: Cashless only — No cash / No Suica',
+        jp: 'ブルー・オレンジ線：完全キャッシュレス（現金・Suica不可）',
+        zh_tr: '藍線・橘線：完全無現金（不收現金 / Suica）',
+        zh_si: '蓝线・橘线：完全无现金（不收现金 / Suica）',
+        ko: '블루·오렌지 노선: 완전 캐시리스 (현금·Suica 불가)'
+      },
+      winterAlertDesc: {
+        en: 'Active Dec 24, 2026 – Mar 22, 2027. Resort shuttles (Blue & Orange) are 100% cashless. Buy online (¥100 1-Day Pass) or tap a credit card / QR Pay onboard (¥100/ride).',
+        jp: '運行期間：2026年12月24日〜2027年3月22日。スキー場周遊シャトル（ブルー・オレンジ）は現金・交通系ICカード利用不可。事前Web購入（1日100円）または車内でタッチ決済／QR決済（1回100円）をご利用ください。',
+        zh_tr: '運行期間：2026年12月24日～2027年3月22日。滑雪場接駁巴士（藍線・橘線）不接受現金與 Suica 等交通 IC 卡。請提前線上購買（1日100日圓）或上車感應信用卡／QR 碼付款（單程100日圓）。',
+        zh_si: '运行期间：2026年12月24日～2027年3月22日。滑雪场接驳巴士（蓝线・橘线）不接受现金与 Suica 等交通 IC 卡。请提前在线购买（1日100日元）或上车感应信用卡／QR 码付款（单程100日元）。',
+        ko: '운행 기간: 2026년 12월 24일 ~ 2027년 3월 22일. 스키장 셔틀버스(블루·오렌지)는 현금 및 Suica 등 교통카드 사용 불가. 사전 웹 구매(1일 100엔) 또는 탑승 시 신용카드 터치·QR 결제(1회 100엔)를 이용해 주세요.'
+      },
+      hakkaisanAlertTitle: {
+        en: 'Notice: Hakkaisan Ropeway bus ended',
+        jp: '八海山ロープウェー線 運行終了のお知らせ',
+        zh_tr: '通知：八海山纜車公車已停駛',
+        zh_si: '通知：八海山缆车公交已停运',
+        ko: '안내: 핫카이산 로프웨이 버스 운행 종료'
+      },
+      hakkaisanAlertDesc: {
+        en: 'Direct bus service from Muikamachi Station to Hakkaisan Ropeway ended on Oct 1, 2026. On weekdays, use on-demand bus "MOSS" (booking required); on weekends/holidays, take a taxi.',
+        jp: '2026年10月1日をもって六日町駅〜八海山スキー場間の路線バス運行は終了しました。平日はAIオンデマンド交通「MOSS」（要予約）、土日祝日はタクシーをご利用ください。',
+        zh_tr: '六日町站至八海山滑雪場的直達路線公車已於2026年10月1日停駛。平日請搭乘 AI 預約制巴士「MOSS」（需預約），週末及假日請搭乘計程車。',
+        zh_si: '六日町站至八海山滑雪场的直达路线公交已于2026年10月1日停运。平日请搭乘 AI 预约制巴士「MOSS」（需预约），周末及假日请搭乘出租车。',
+        ko: '무이카마치역~핫카이산 스키장 간 노선버스는 2026년 10월 1일부로 운행 종료되었습니다. 평일에는 AI 수요응답형 버스 "MOSS"(예약 필수), 주말·공휴일에는 택시를 이용해 주세요.'
+      },
       terminusOption: { en: 'Final Terminus / End of Line', jp: '終点まで', zh_tr: '行駛至終點站', zh_si: '行驶至终点站', ko: '종점까지' },
       mins: { en: 'min', jp: '分', zh_tr: '分鐘', zh_si: '分钟', ko: '분' },
       allDays: { en: 'All Operating Days', jp: 'すべての運行日', zh_tr: '所有運行日', zh_si: '所有运行日', ko: '모든 운행일' },
@@ -1118,6 +1797,27 @@
       walkHere: { en: '📍 Walk Here (Google Maps) ↗', jp: '📍 ここへの徒歩ルート ↗', zh_tr: '📍 步行導航 (Google 地圖) ↗', zh_si: '📍 步行导航 (Google 地图) ↗', ko: '📍 도보 길찾기 (Google 지도) ↗' },
       stationShortcutNote: { en: '🚶 <strong>Shortcut (West ↔ East Exit):</strong> Walk straight <em>through</em> the station concourse (2nd floor, ~2 min). Google Maps routes around the outside (~12 min / 800m).', jp: '🚶 <strong>西口 ⇔ 東口の近道：</strong>駅構内の<strong>自由通路（2階）</strong>を通り抜けると徒歩約2分です（Googleマップは外回り約12分・800mで案内される場合があります）。', zh_tr: '🚶 <strong>西口 ⇔ 東口捷徑：</strong>請直接從<strong>站內自由通路（2樓）</strong>穿越，步行約2分鐘（Google地圖可能會導航繞行站外約12分鐘／800公尺）。', zh_si: '🚶 <strong>西口 ⇔ 东口捷径：</strong>请直接从<strong>站内自由通道（2楼）</strong>穿行，步行约2分钟（Google地图可能会导航绕行站外约12分钟／800米）。', ko: '🚶 <strong>서쪽 ⇔ 동쪽 출구 지름길:</strong> 역 내부 <strong>자유통로(2층)</strong>를 통과하면 도보 약 2분입니다(Google 지도는 바깥으로 약 12분/800m 우회 경로로 안내할 수 있습니다).' },
       stationMapBtn: { en: '📋 Stop Map', jp: '📋 乗り場案内図', zh_tr: '📋 乘車月台圖', zh_si: '📋 乘车站台图', ko: '📋 정류장 안내도' },
+                  alsoServedLabel: {
+        en: 'Also served by:',
+        jp: '他の路線:',
+        zh_tr: '其他路線：',
+        zh_si: '其他路线：',
+        ko: '다른 노선:'
+      },
+      stationMapCardTitle: {
+        en: 'Echigo-Yuzawa Bus Stop Map (2026–27)',
+        jp: '越後湯沢駅 バス乗り場マップ（2026–27）',
+        zh_tr: '越後湯澤站 巴士站牌地圖（2026–27）',
+        zh_si: '越后汤泽站 巴士站牌地图（2026–27）',
+        ko: '에치고유자와역 버스 정류장 지도 (2026–27)'
+      },
+      stationMapCardSub: {
+        en: 'Tap to open & zoom (East / West Exit)',
+        jp: 'タップして拡大（東口・西口）',
+        zh_tr: '點擊開啟並縮放（東口・西口）',
+        zh_si: '点击打开并缩放（东口・西口）',
+        ko: '탭하여 확대 보기 (동쪽·서쪽 출구)'
+      },
       stationMapModalTitle: { en: 'Echigo-Yuzawa Winter Bus Stop Map (2026–27)', jp: '越後湯沢駅 バス乗り場案内図【冬期 2026-27】', zh_tr: '越後湯澤站 公車乘車處導覽圖（2026–27 冬季）', zh_si: '越后汤泽站 公交乘车处导览图（2026–27 冬季）', ko: '에치고유자와역 버스 정류장 안내도 (2026-27 겨울)' },
       stationMapHint: { en: 'Pinch to zoom • Scroll to pan', jp: 'ピンチ操作で拡大・縮小できます', zh_tr: '雙指縮放・滑動查看', zh_si: '双指缩放・滑动查看', ko: '손가락으로 확대·축소하세요' },
       youAreHere: { en: 'You are here', jp: '現在地', zh_tr: '您的位置', zh_si: '您的位置', ko: '현재 위치' },
@@ -1414,6 +2114,21 @@
     document.getElementById('lblRoute').textContent = I18N.ui.routeLabel[currentLang] || I18N.ui.routeLabel.en;
     document.getElementById('lblDir').textContent = I18N.ui.dirLabel[currentLang] || I18N.ui.dirLabel.en;
     document.getElementById('lblDay').textContent = I18N.ui.dayLabel[currentLang] || I18N.ui.dayLabel.en;
+    const wTitle = document.getElementById('winterAlertTitle');
+    const wDesc = document.getElementById('winterAlertDesc');
+    if (wTitle && I18N.ui.winterAlertTitle) wTitle.textContent = I18N.ui.winterAlertTitle[currentLang] || I18N.ui.winterAlertTitle.en;
+    if (wDesc && I18N.ui.winterAlertDesc) wDesc.textContent = I18N.ui.winterAlertDesc[currentLang] || I18N.ui.winterAlertDesc.en;
+    const hTitle = document.getElementById('hakkaisanAlertTitle');
+    const hDesc = document.getElementById('hakkaisanAlertDesc');
+    if (hTitle && I18N.ui.hakkaisanAlertTitle) hTitle.textContent = I18N.ui.hakkaisanAlertTitle[currentLang] || I18N.ui.hakkaisanAlertTitle.en;
+    if (hDesc && I18N.ui.hakkaisanAlertDesc) hDesc.textContent = I18N.ui.hakkaisanAlertDesc[currentLang] || I18N.ui.hakkaisanAlertDesc.en;
+    if (typeof updateDaySummary === 'function') updateDaySummary();
+    if (typeof updateRouteSummary === 'function') updateRouteSummary();
+    if (typeof renderAlsoServedChips === 'function') renderAlsoServedChips();
+    const smCardTitle = document.getElementById('stationMapCardTitle');
+    const smCardSub = document.getElementById('stationMapCardSub');
+    if (smCardTitle && I18N.ui.stationMapCardTitle) smCardTitle.textContent = I18N.ui.stationMapCardTitle[currentLang] || I18N.ui.stationMapCardTitle.en;
+    if (smCardSub && I18N.ui.stationMapCardSub) smCardSub.textContent = I18N.ui.stationMapCardSub[currentLang] || I18N.ui.stationMapCardSub.en;
     document.getElementById('lblStop').textContent = I18N.ui.stopLabel[currentLang] || I18N.ui.stopLabel.en;
 
     const lblDest = document.getElementById('lblDest');
@@ -1551,17 +2266,26 @@
       ? (I18N.ui.stopsAt[lang] || I18N.ui.stopsAt.en)
       : (I18N.ui.keyStopsLabel[lang] || I18N.ui.keyStopsLabel.en);
     const stopsIcon = currentMode === 'winter' ? '🏔️' : '🚏';
-    const stopsHtml = bannerStops.length > 0
-      ? `<div class="route-stops-strip" style="${!config ? 'margin-top:0;padding-top:0;border-top:none;' : ''}">
-           <span class="route-stops-label">${stopsIcon} ${stopsLabel}</span>
-           ${bannerStops.map(s => {
+    const stopsPillDet = document.getElementById('routeStopsFilterDetails');
+    const stopsPillSummary = document.getElementById('routeStopsSummaryText');
+    const stopsPillBody = document.getElementById('routeStopsPillBody');
+    if (stopsPillDet && stopsPillSummary && stopsPillBody) {
+      if (bannerStops.length > 0) {
+        stopsPillSummary.textContent = `${stopsIcon} ${stopsLabel} (${bannerStops.length})`;
+        stopsPillBody.innerHTML = `${bannerStops.map(s => {
              const sId = (s.Stop_ID || '').trim();
              const name = (s[colKey] || s.Stop_Name_EN || s.Stop_Name_JP || sId).trim();
              const isSel = sId && (sId === curDestVal || sId === curStopVal);
              return `<button type="button" class="route-stop-pill ${isSel ? 'active' : ''}" data-banner-stop="${sId}">${name}</button>`;
-           }).join('')}
-         </div>`
-      : '';
+           }).join('')}`;
+        stopsPillDet.style.display = '';
+      } else {
+        stopsPillBody.innerHTML = '';
+        stopsPillDet.open = false;
+        stopsPillDet.style.display = 'none';
+      }
+    }
+    const stopsHtml = '';
 
     bannerEl.innerHTML = `
       <div class="route-meta-banner">
@@ -1952,8 +2676,16 @@
       return;
     }
 
+    const localeMap = { en: 'en', ko: 'ko', zh_si: 'zh-Hans', zh_tr: 'zh-Hant' };
+    const sortLocale = localeMap[currentLang];
+    const displayPicks = sortLocale
+      ? [...matchingPicks].sort((a, b) =>
+          (a.labels[currentLang] || a.labels.en).localeCompare(b.labels[currentLang] || b.labels.en, sortLocale, { sensitivity: 'base' })
+        )
+      : matchingPicks;
+
     bar.style.display = 'block';
-    pillsEl.innerHTML = matchingPicks.map(p => `
+    pillsEl.innerHTML = displayPicks.map(p => `
       <button type="button" class="resort-pill ${activeResortPickId === p.id ? 'active' : ''}" data-pick-id="${p.id}">
         ${p.labels[currentLang] || p.labels.en}
       </button>
@@ -2149,6 +2881,8 @@
 
     if (prevDay && (prevDay === 'ALL' || availableDays.includes(prevDay))) {
       daySelect.value = prevDay;
+      updateDaySummary();
+      updateRouteSummary();
     } else {
       const todayCat = getTodayScheduleCategory();
       let bestDayMatch = 'ALL';
@@ -2162,6 +2896,8 @@
                        'ALL';
       }
       daySelect.value = bestDayMatch;
+    updateDaySummary();
+    updateRouteSummary();
     }
 
     const routeStopIds = [...new Set(routeSchedules.map(s => s.stopId))];
@@ -2856,7 +3592,94 @@
     trackAnalyticsEvent('transit_view', { route, stopId: boardingStopId });
   }
 
+
+  function renderAlsoServedChips() {
+    const bar = document.getElementById('alsoServedBar');
+    if (!bar) return;
+    const routeSel = document.getElementById('routeSelect');
+    const stopSel = document.getElementById('stopSelect');
+    const destSel = document.getElementById('destSelect');
+    if (!routeSel) { bar.style.display = 'none'; return; }
+
+    const activeRoute = routeSel.value;
+    const destId = destSel ? destSel.value : '';
+    const stopId = stopSel ? stopSel.value : '';
+
+    // Prefer the destination stop when chosen; otherwise check current active quick-pick
+    const targetStopId = (destId && destId !== 'TERMINUS') ? destId : '';
+    const alternatives = [];
+    const seenRoutes = new Set([normalizeKey(activeRoute)]);
+
+    const normStopText = (s) => (s || '').toLowerCase().replace(/[\s・\-()（）]/g, '');
+
+    if (targetStopId) {
+      const targetObj = resolveStop(currentMode, activeRoute, targetStopId);
+      const tEn = targetObj ? normStopText(targetObj.Stop_Name_EN) : '';
+      const tJp = targetObj ? normStopText(targetObj.Stop_Name_JP) : '';
+      if (tEn || tJp) {
+        ['winter', 'public'].forEach(mode => {
+          const list = (cache[mode] && cache[mode].rawStops) || [];
+          list.forEach(s => {
+            const rc = s.Route_Code || '';
+            const rKey = normalizeKey(rc);
+            if (!rc || seenRoutes.has(rKey) || !isRouteActive(rc)) return;
+            const sEn = normStopText(s.Stop_Name_EN);
+            const sJp = normStopText(s.Stop_Name_JP);
+            if ((tEn && sEn === tEn) || (tJp && sJp === tJp)) {
+              seenRoutes.add(rKey);
+              alternatives.push({ mode, routeCode: rc, stopId: s.Stop_ID });
+            }
+          });
+        });
+      }
+    }
+
+    // Fallback: match active resort quick-pick routes if multiple serve it
+    if (alternatives.length === 0 && typeof activeResortPickId !== 'undefined' && activeResortPickId) {
+      const list = currentMode === 'winter' ? SKI_RESORT_QUICK_PICKS : (typeof PUBLIC_DEST_QUICK_PICKS !== 'undefined' ? PUBLIC_DEST_QUICK_PICKS : []);
+      const pick = list.find(p => p.id === activeResortPickId);
+      if (pick && Array.isArray(pick.routes)) {
+        pick.routes.forEach((rc, idx) => {
+          const rKey = normalizeKey(rc);
+          if (seenRoutes.has(rKey) || !isRouteActive(rc)) return;
+          seenRoutes.add(rKey);
+          const matchStop = (pick.destStops && pick.destStops[idx]) || '';
+          alternatives.push({ mode: currentMode, routeCode: rc, stopId: matchStop });
+        });
+      }
+    }
+
+    if (alternatives.length === 0) {
+      bar.style.display = 'none';
+      bar.innerHTML = '';
+      return;
+    }
+
+    const allChips = [{ mode: currentMode, routeCode: activeRoute, stopId: destId || stopId, isCurrent: true }, ...alternatives];
+    const lblMap = {
+      en: 'Buses here:',
+      jp: '利用可能な路線:',
+      zh_tr: '可搭路線：',
+      zh_si: '可乘路线：',
+      ko: '이용 가능 노선:'
+    };
+    const lbl = lblMap[currentLang] || lblMap.en;
+    bar.innerHTML = `<span class="also-served-label">${lbl}</span>` + allChips.map(alt => {
+      const modeIcon = alt.mode === 'winter' ? '❄️' : '🚍';
+      const name = translateRoute(alt.routeCode);
+      if (alt.isCurrent) {
+        return `<span class="also-served-chip is-current">${modeIcon} ${name}</span>`;
+      }
+      const safeR = alt.routeCode.replace(/'/g, "\\'");
+      const safeS = (alt.stopId || '').replace(/'/g, "\\'");
+      return `<button type="button" class="also-served-chip" onclick="selectSearchMatch('${safeR}', '${safeS}', '${alt.mode}')">${modeIcon} ${name}</button>`;
+    }).join('');
+    bar.style.display = 'flex';
+  }
+
   function renderTimetable() {
+    if (typeof updateRouteSummary === 'function') updateRouteSummary();
+    if (typeof renderAlsoServedChips === 'function') renderAlsoServedChips();
     const route = document.getElementById('routeSelect').value;
     const dir = document.getElementById('dirSelect').value;
     const selectedDay = document.getElementById('daySelect').value;
@@ -2991,7 +3814,7 @@
       currentMins
     });
 
-    container.innerHTML = journeys.map((j, index) => {
+    const _renderedCards = journeys.map((j, index) => {
       const isNext = index === nextIndex;
       const cardStyle = isNext ? 'border: 2px solid var(--accent); box-shadow: 0 0 10px rgba(56, 189, 248, 0.2);' : '';
       const nextBadge = isNext ? `<span style="background: var(--accent); color: #0f172a; padding: 2px 6px; border-radius: 4px; font-size: 0.7rem; font-weight: bold; margin-bottom: 4px; display: inline-block;">${nextText}</span><br>` : '';
@@ -3037,7 +3860,32 @@
           </div>
         </div>
       `;
-    }).join('');
+    });
+
+    if (nextIndex > 0) {
+      const pastCards = _renderedCards.slice(0, nextIndex);
+      const upcomingCards = _renderedCards.slice(nextIndex);
+      const pastLabelMap = {
+        en: `Show earlier today (${pastCards.length})`,
+        jp: `本日の運行済み便を表示 (${pastCards.length})`,
+        zh_tr: `顯示今日已過班次 (${pastCards.length})`,
+        zh_si: `显示今日已过班次 (${pastCards.length})`,
+        ko: `오늘 지난 버스 보기 (${pastCards.length})`
+      };
+      const pastLbl = pastLabelMap[currentLang] || pastLabelMap.en;
+      container.innerHTML = `
+        <details class="past-trips-details">
+          <summary class="past-trips-summary">
+            <span>🕒</span>
+            <span>${pastLbl}</span>
+            <span class="past-trips-caret">▾</span>
+          </summary>
+          <div class="past-trips-list">${pastCards.join('')}</div>
+        </details>
+      ` + upcomingCards.join('');
+    } else {
+      container.innerHTML = _renderedCards.join('');
+    }
   }
 
   // --- 4. SEARCH ENGINE ---
@@ -3055,9 +3903,8 @@
     }
     clearSearchBtn.style.display = 'block';
 
-    await loadDataForMode(currentMode);
+    await Promise.all([loadDataForMode('winter'), loadDataForMode('public')]);
 
-    const activeStops = (cache[currentMode].rawStops || []).filter(s => isRouteActive(s.Route_Code || ''));
     const q = rawQ
       .replace(/iwahara/g, 'iwappara')
       .replace(/joukoku/g, 'jokoku')
@@ -3065,62 +3912,75 @@
       .replace(/이와하라/g, '이와파라');
 
     const scored = [];
-    activeStops.forEach(stop => {
-      const routeTitle = translateRoute(stop.Route_Code || '').toLowerCase();
-      const stopNames = [stop.Stop_Name_EN, stop.Stop_Name_JP, stop.Stop_Name_ZH_TR, stop.Stop_Name_ZH_SI, stop.Stop_Name_KO]
-        .filter(Boolean)
-        .map(n => n.toLowerCase());
-      let score = 0;
-      if (stopNames.some(n => n === q)) score = 4;
-      else if (stopNames.some(n => n.startsWith(q))) score = 3;
-      else if (stopNames.some(n => n.includes(q))) score = 2;
-      else if (routeTitle.includes(q)) score = 1;
-      if (score > 0) scored.push({ stop, score });
+    ['winter', 'public'].forEach(mode => {
+      const activeStops = (cache[mode].rawStops || []).filter(s => isRouteActive(s.Route_Code || ''));
+      activeStops.forEach(stop => {
+        const routeTitle = translateRoute(stop.Route_Code || '').toLowerCase();
+        const stopNames = [stop.Stop_Name_EN, stop.Stop_Name_JP, stop.Stop_Name_ZH_TR, stop.Stop_Name_ZH_SI, stop.Stop_Name_KO]
+          .filter(Boolean)
+          .map(n => n.toLowerCase());
+        let score = 0;
+        if (stopNames.some(n => n === q)) score = 4;
+        else if (stopNames.some(n => n.startsWith(q))) score = 3;
+        else if (stopNames.some(n => n.includes(q))) score = 2;
+        else if (routeTitle.includes(q)) score = 1;
+        if (score > 0) {
+          // Slight boost for matches in the currently active tab
+          if (mode === currentMode) score += 0.25;
+          scored.push({ stop, mode, score });
+        }
+      });
     });
 
     scored.sort((a, b) => b.score - a.score);
-    renderSearchResults(scored.map(item => item.stop));
+    renderSearchResults(scored);
   });
 
   function renderSearchResults(matches) {
     if (matches.length === 0) {
-      searchDropdown.innerHTML = `<div class="search-item"><div class="search-item-sub">No matching stops found in ${currentMode === 'winter' ? 'Winter Shuttles' : 'Public Transit'}.</div></div>`;
+      searchDropdown.innerHTML = `<div class="search-item"><div class="search-item-sub">No matching stops found in Winter Shuttles or Public Transit.</div></div>`;
       searchDropdown.style.display = 'block';
       return;
     }
 
     const uniqueMatches = [];
     const seenKeys = new Set();
-    matches.forEach(m => {
-      const compositeKey = `${m.Route_Code || ''}__${m.Stop_ID}`;
+    matches.forEach(item => {
+      const m = item.stop || item;
+      const mode = item.mode || currentMode;
+      const compositeKey = `${mode}__${m.Route_Code || ''}__${m.Stop_ID}`;
       if (!seenKeys.has(compositeKey)) {
         seenKeys.add(compositeKey);
-        uniqueMatches.push(m);
+        uniqueMatches.push({ stop: m, mode });
       }
     });
 
-    searchDropdown.innerHTML = uniqueMatches.slice(0, 15).map(stop => {
+    searchDropdown.innerHTML = uniqueMatches.slice(0, 18).map(({ stop, mode }) => {
       const primaryName = stop[stopLangKeys[currentLang]] || stop.Stop_Name_EN;
       const routeName = translateRoute(stop.Route_Code || '');
-      const safeRoute = (stop.Route_Code || '').replace(/'/g, "\\'");
-      const safeStop = (stop.Stop_ID || '').replace(/'/g, "\\'");
+      const safeRoute = (stop.Route_Code || '').replace(/'/g, "\'");
+      const safeStop = (stop.Stop_ID || '').replace(/'/g, "\'");
+      const modeIcon = mode === 'winter' ? '❄️' : '🚍';
       return `
-        <div class="search-item" onclick="selectSearchMatch('${safeRoute}', '${safeStop}')">
+        <div class="search-item" onclick="selectSearchMatch('${safeRoute}', '${safeStop}', '${mode}')">
           <div>
             <div class="search-item-main">${primaryName}</div>
             <div class="search-item-sub">${stop.Stop_Name_JP || ''}</div>
           </div>
-          <div class="search-badge">${routeName}</div>
+          <div class="search-badge"><span class="search-mode-tag">${modeIcon}</span>${routeName}</div>
         </div>
       `;
     }).join('');
     searchDropdown.style.display = 'block';
   }
 
-  window.selectSearchMatch = function(routeCode, stopId) {
+  window.selectSearchMatch = async function(routeCode, stopId, targetMode) {
     searchDropdown.style.display = 'none';
     searchInput.value = '';
     clearSearchBtn.style.display = 'none';
+    if (targetMode && targetMode !== currentMode) {
+      await switchMode(targetMode);
+    }
 
     const routeSelect = document.getElementById('routeSelect');
     const rNorm = normalizeKey(routeCode);
@@ -3152,6 +4012,49 @@
       } else {
         stopSelect.value = stopId;
         destSelect.value = 'TERMINUS';
+      }
+
+      // Guard: if the chosen (From -> To) pair has zero trips on this route/direction,
+      // automatically pick a direction & station-origin stop that actually reaches stopId.
+      const hasTripsForPair = (r, d, fromId, toId) => {
+        const scheds = cache[currentMode].schedules.filter(s => s.routeCode === r && (!d || s.direction === d));
+        if (!toId || toId === 'TERMINUS') return scheds.some(s => s.stopId === fromId);
+        const byTrip = {};
+        scheds.forEach(s => { (byTrip[s.tripId] = byTrip[s.tripId] || []).push(s); });
+        return Object.values(byTrip).some(arr => {
+          const f = arr.find(x => x.stopId === fromId);
+          const t = arr.find(x => x.stopId === toId);
+          return f && t && f.seq < t.seq;
+        });
+      };
+
+      const curDir = document.getElementById('dirSelect').value;
+      if (!hasTripsForPair(activeRoute, curDir, stopSelect.value, destSelect.value)) {
+        // Try matching a trip on this route that visits stopId and pick its station/first stop as From
+        const routeTrips = {};
+        cache[currentMode].schedules
+          .filter(s => s.routeCode === activeRoute)
+          .forEach(s => { (routeTrips[s.tripId] = routeTrips[s.tripId] || []).push(s); });
+
+        let best = null;
+        for (const arr of Object.values(routeTrips)) {
+          arr.sort((a, b) => a.seq - b.seq);
+          const destItem = arr.find(x => x.stopId === stopId);
+          if (destItem && destItem.seq > arr[0].seq) {
+            const origin = arr.find(x => {
+              const st = resolveStop(currentMode, activeRoute, x.stopId);
+              return st && /echigo-yuzawa|越後湯沢/i.test((st.Stop_Name_EN || '') + ' ' + (st.Stop_Name_JP || '')) && x.seq < destItem.seq;
+            }) || arr[0];
+            best = { dir: destItem.direction, fromId: origin.stopId, toId: stopId };
+            break;
+          }
+        }
+        if (best) {
+          document.getElementById('dirSelect').value = best.dir;
+          populateDaysAndStops(false);
+          if (Array.from(stopSelect.options).some(o => o.value === best.fromId)) stopSelect.value = best.fromId;
+          if (Array.from(destSelect.options).some(o => o.value === best.toId)) destSelect.value = best.toId;
+        }
       }
     }
 
@@ -3249,6 +4152,91 @@
     stationMapDialog.addEventListener('click', (e) => {
       if (e.target === stationMapDialog) stationMapDialog.close();
     });
+  }
+
+  
+
+  function updateRouteSummary() {
+    const sel = document.getElementById('routeSelect');
+    const txt = document.getElementById('routeSummaryText');
+    if (!sel || !txt) return;
+    const opt = sel.options[sel.selectedIndex];
+    const lbl = (I18N.ui.routeLabel && (I18N.ui.routeLabel[currentLang] || I18N.ui.routeLabel.en)) || 'Route';
+    const valText = opt ? opt.textContent.trim() : '';
+    txt.textContent = valText ? `${lbl}: ${valText}` : lbl;
+  }
+
+  const _routeSelEl = document.getElementById('routeSelect');
+  if (_routeSelEl) {
+    _routeSelEl.addEventListener('change', () => updateRouteSummary());
+  }
+  const _destSelEl = document.getElementById('destSelect');
+  if (_destSelEl) {
+    _destSelEl.addEventListener('change', () => updateRouteSummary());
+  }
+
+  function updateDaySummary() {
+    const sel = document.getElementById('daySelect');
+    const txt = document.getElementById('daySummaryText');
+    const det = document.getElementById('dayFilterDetails');
+    if (!sel || !txt) return;
+    // Count real schedule types (excluding the 'ALL' option)
+    const realOpts = Array.from(sel.options).filter(o => o.value && o.value !== 'ALL');
+    if (det) {
+      if (realOpts.length <= 1) {
+        det.open = false;
+        det.style.display = 'none';
+      } else {
+        det.style.display = '';
+      }
+    }
+    const opt = sel.options[sel.selectedIndex];
+    const dayLbl = (I18N.ui.dayLabel && (I18N.ui.dayLabel[currentLang] || I18N.ui.dayLabel.en)) || 'Day';
+    const valText = opt ? opt.textContent.trim() : '';
+    txt.textContent = valText ? `${dayLbl}: ${valText}` : dayLbl;
+  }
+
+  const _daySelEl = document.getElementById('daySelect');
+  if (_daySelEl) {
+    _daySelEl.addEventListener('change', () => {
+      updateDaySummary();
+      const det = document.getElementById('dayFilterDetails');
+      if (det) det.open = false;
+    });
+  }
+
+  
+  function applyThemeIcon() {
+    const btn = document.getElementById('themeToggleBtn');
+    if (!btn) return;
+    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    btn.textContent = isLight ? '🌙' : '☀️';
+    btn.setAttribute('aria-label', isLight ? 'Switch to dark mode' : 'Switch to light mode');
+  }
+
+  function toggleTheme() {
+    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    const next = isLight ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', next);
+    safeSetItem('yuzawa_theme', next);
+    applyThemeIcon();
+  }
+
+  applyThemeIcon();
+
+  if (window.matchMedia) {
+    const _lightMQ = window.matchMedia('(prefers-color-scheme: light)');
+    const _onSystemThemeChange = (e) => {
+      if (!safeGetItem('yuzawa_theme')) {
+        document.documentElement.setAttribute('data-theme', e.matches ? 'light' : 'dark');
+        applyThemeIcon();
+      }
+    };
+    if (_lightMQ.addEventListener) {
+      _lightMQ.addEventListener('change', _onSystemThemeChange);
+    } else if (_lightMQ.addListener) {
+      _lightMQ.addListener(_onSystemThemeChange);
+    }
   }
 
   // --- 5. INITIALIZATION ---
