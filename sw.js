@@ -1,4 +1,4 @@
-const CACHE_NAME = 'yuzawa-transit-v3.2.0';
+const CACHE_NAME = 'yuzawa-transit-v3.2.1';
 
 const STATIC_ASSETS = [
   './',
