@@ -273,6 +273,17 @@
       background: #34d399;
       transform: translateY(-1px);
     }
+    .hero-map-btn.secondary {
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      box-shadow: none;
+      cursor: pointer;
+    }
+    .hero-map-btn.secondary:hover, .hero-map-btn.secondary:active {
+      background: rgba(56, 189, 248, 0.25);
+      color: #e0f2fe;
+    }
     .hero-following {
       margin-top: 4px;
       padding-top: 8px;
@@ -643,9 +654,15 @@
     .map-btn.gps {
       background: rgba(16, 185, 129, 0.14);
       color: #34d399;
-      border-color: rgba(52, 211, 153, 0.4);
+      border: 1px solid rgba(52, 211, 153, 0.4);
     }
     .map-btn.gps:hover { background: rgba(16, 185, 129, 0.28); }
+    .map-btn.station-map {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+    .map-btn.station-map:hover { background: rgba(245, 158, 11, 0.28); }
     #boardingMap {
       width: 100%;
       height: 290px;
@@ -771,6 +788,69 @@
     .badge-link:hover {
       background: rgba(16, 185, 129, 0.28);
     }
+
+    /* Official Winter Bus Stop Map Modal */
+    .station-map-dialog {
+      width: min(96vw, 980px);
+      max-height: 92vh;
+      margin: auto;
+      padding: 0;
+      background: var(--card-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    }
+    .station-map-dialog::backdrop {
+      background: rgba(15, 23, 42, 0.8);
+      backdrop-filter: blur(2px);
+    }
+    .station-map-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      background: rgba(15, 23, 42, 0.7);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+    .station-map-close {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.35rem;
+      line-height: 1;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .station-map-close:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.1);
+    }
+    .station-map-scroll {
+      overflow: auto;
+      max-height: calc(92vh - 82px);
+      background: #ffffff;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y pinch-zoom;
+    }
+    .station-map-scroll img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .station-map-footer {
+      padding: 6px 14px;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      background: rgba(15, 23, 42, 0.55);
+      border-top: 1px solid var(--border);
+      text-align: center;
+    }
   </style>
 </head>
 <body>
@@ -891,6 +971,7 @@
         <button type="button" class="map-btn" id="btnMapSatellite">🛰️ Satellite</button>
         <button type="button" class="map-btn gps" id="btnMapLocate">📍 Where am I?</button>
         <button type="button" class="map-btn" id="btnMapRecenter">🎯 Re-center</button>
+        <button type="button" class="map-btn station-map" id="btnOpenStationMap" onclick="openStationMap()">📋 Stop Map</button>
       </div>
     </div>
     <div id="boardingMap"></div>
@@ -906,6 +987,22 @@
     <div class="notice">Loading timetables...</div>
   </div>
 </div>
+
+<!-- Official Winter Bus Stop Map Modal -->
+<dialog id="stationMapDialog" class="station-map-dialog">
+  <div class="station-map-header">
+    <span id="stationMapModalTitle">Echigo-Yuzawa Winter Bus Stop Map (2026–27)</span>
+    <button type="button" class="station-map-close" id="btnCloseStationMap" aria-label="Close">✕</button>
+  </div>
+  <div class="station-map-scroll">
+    <img
+      src="./yuzawa_bus_stop_map_2026-27.webp"
+      alt="Echigo-Yuzawa Station Winter Bus Stop Map 2026-27"
+      loading="lazy"
+    />
+  </div>
+  <div class="station-map-footer" id="stationMapHint">Pinch to zoom • Scroll to pan</div>
+</dialog>
 
 <script>
   // 1. Resolve Language: URL parameter -> LocalStorage -> Browser default -> English fallback
@@ -1020,6 +1117,9 @@
       recenter: { en: '🎯 Re-center', jp: '🎯 中心へ', zh_tr: '🎯 重新置中', zh_si: '🎯 重新居中', ko: '🎯 중심 이동' },
       walkHere: { en: '📍 Walk Here (Google Maps) ↗', jp: '📍 ここへの徒歩ルート ↗', zh_tr: '📍 步行導航 (Google 地圖) ↗', zh_si: '📍 步行导航 (Google 地图) ↗', ko: '📍 도보 길찾기 (Google 지도) ↗' },
       stationShortcutNote: { en: '🚶 <strong>Shortcut (West ↔ East Exit):</strong> Walk straight <em>through</em> the station concourse (2nd floor, ~2 min). Google Maps routes around the outside (~12 min / 800m).', jp: '🚶 <strong>西口 ⇔ 東口の近道：</strong>駅構内の<strong>自由通路（2階）</strong>を通り抜けると徒歩約2分です（Googleマップは外回り約12分・800mで案内される場合があります）。', zh_tr: '🚶 <strong>西口 ⇔ 東口捷徑：</strong>請直接從<strong>站內自由通路（2樓）</strong>穿越，步行約2分鐘（Google地圖可能會導航繞行站外約12分鐘／800公尺）。', zh_si: '🚶 <strong>西口 ⇔ 东口捷径：</strong>请直接从<strong>站内自由通道（2楼）</strong>穿行，步行约2分钟（Google地图可能会导航绕行站外约12分钟／800米）。', ko: '🚶 <strong>서쪽 ⇔ 동쪽 출구 지름길:</strong> 역 내부 <strong>자유통로(2층)</strong>를 통과하면 도보 약 2분입니다(Google 지도는 바깥으로 약 12분/800m 우회 경로로 안내할 수 있습니다).' },
+      stationMapBtn: { en: '📋 Stop Map', jp: '📋 乗り場案内図', zh_tr: '📋 乘車月台圖', zh_si: '📋 乘车站台图', ko: '📋 정류장 안내도' },
+      stationMapModalTitle: { en: 'Echigo-Yuzawa Winter Bus Stop Map (2026–27)', jp: '越後湯沢駅 バス乗り場案内図【冬期 2026-27】', zh_tr: '越後湯澤站 公車乘車處導覽圖（2026–27 冬季）', zh_si: '越后汤泽站 公交乘车处导览图（2026–27 冬季）', ko: '에치고유자와역 버스 정류장 안내도 (2026-27 겨울)' },
+      stationMapHint: { en: 'Pinch to zoom • Scroll to pan', jp: 'ピンチ操作で拡大・縮小できます', zh_tr: '雙指縮放・滑動查看', zh_si: '双指缩放・滑动查看', ko: '손가락으로 확대·축소하세요' },
       youAreHere: { en: 'You are here', jp: '現在地', zh_tr: '您的位置', zh_si: '您的位置', ko: '현재 위치' },
       gpsUnsupported: { en: 'Geolocation is not supported in this browser.', jp: 'このブラウザは位置情報に対応していません。', zh_tr: '此瀏覽器不支援定位功能。', zh_si: '此浏览器不支持定位功能。', ko: '이 브라우저에서는 위치 정보를 지원하지 않습니다.' },
       gpsDenied: { en: 'Location permission denied or unavailable.', jp: '位置情報の取得が許可されていないか、利用できません。', zh_tr: '無法取得定位權限或目前無法使用。', zh_si: '无法获取定位权限或当前不可用。', ko: '위치 권한이 거부되었거나 사용할 수 없습니다.' },
@@ -1141,8 +1241,8 @@
       'KAGURA_NAEBA': { en: 'Kagura / Naeba Express', jp: 'かぐら・苗場急行バス', zh_tr: '神樂・苗場急行巴士', zh_si: '神乐・苗场急行巴士', ko: '카구라・나에바 급행버스' },
       'KAGURA': { en: 'Kagura Express', jp: 'かぐら急行バス', zh_tr: '神樂急行巴士', zh_si: '神乐急行巴士', ko: '카구라 급행버스' },
       'NAEBA': { en: 'Naeba Express', jp: '苗場急行バス', zh_tr: '苗場急行巴士', zh_si: '苗场急行巴士', ko: '나에바 급행버스' },
-      'YUZAWA_NAKASATO': { en: 'Yuzawa Nakazato Shuttle', jp: '湯沢中里シャトル', zh_tr: '湯澤中里接駁車', zh_si: '汤泽中里接驳车', ko: '유자와 나카자토 셔틀' },
-      'NAKASATO': { en: 'Yuzawa Nakazato Shuttle', jp: '湯沢中里シャトル', zh_tr: '湯澤中里接駁車', zh_si: '汤泽中里接驳车', ko: '유자와 나카자토 셔틀' },
+      'YUZAWA_NAKASATO': { en: 'Yuzawa Nakasato Shuttle', jp: '湯沢中里シャトル', zh_tr: '湯澤中里接駁車', zh_si: '汤泽中里接驳车', ko: '유자와 나카자토 셔틀' },
+      'NAKASATO': { en: 'Yuzawa Nakasato Shuttle', jp: '湯沢中里シャトル', zh_tr: '湯澤中里接駁車', zh_si: '汤泽中里接驳车', ko: '유자와 나카자토 셔틀' },
       'YUZAWA_PARK': { en: 'Yuzawa Park Shuttle', jp: '湯沢パークシャトル', zh_tr: '湯澤公園接駁車', zh_si: '汤泽公园接驳车', ko: '유자와 파크 셔틀' },
       'PARK': { en: 'Yuzawa Park Shuttle', jp: '湯沢パークシャトル', zh_tr: '湯澤公園接駁車', zh_si: '汤泽公园接驳车', ko: '유자와 파크 셔틀' },
       'ISHIUCHI_MARUYAMA': { en: 'Ishiuchi Maruyama Shuttle', jp: '石打丸山シャトル', zh_tr: '石打丸山接駁車', zh_si: '石打丸山接驳车', ko: '이시우치 마루야마 셔틀' },
@@ -2556,6 +2656,9 @@
     const bSat = document.getElementById('btnMapSatellite');
     const bL = document.getElementById('btnMapLocate');
     const bR = document.getElementById('btnMapRecenter');
+    const bSm = document.getElementById('btnOpenStationMap');
+    const smTitle = document.getElementById('stationMapModalTitle');
+    const smHint = document.getElementById('stationMapHint');
     if (t) t.textContent = I18N.ui.mapTitle[currentLang] || I18N.ui.mapTitle.en;
     const scTip = document.getElementById('stationShortcutTip');
     if (scTip) scTip.innerHTML = I18N.ui.stationShortcutNote[currentLang] || I18N.ui.stationShortcutNote.en;
@@ -2563,6 +2666,9 @@
     if (bSat) bSat.textContent = I18N.ui.mapSatellite[currentLang] || I18N.ui.mapSatellite.en;
     if (bL) bL.textContent = I18N.ui.locateMe[currentLang] || I18N.ui.locateMe.en;
     if (bR) bR.textContent = I18N.ui.recenter[currentLang] || I18N.ui.recenter.en;
+    if (bSm) bSm.textContent = I18N.ui.stationMapBtn[currentLang] || I18N.ui.stationMapBtn.en;
+    if (smTitle) smTitle.textContent = I18N.ui.stationMapModalTitle[currentLang] || I18N.ui.stationMapModalTitle.en;
+    if (smHint) smHint.textContent = I18N.ui.stationMapHint[currentLang] || I18N.ui.stationMapHint.en;
   }
 
   function renderBoardingMap({ route, fromStopObj, boardingStopId, isStationOrigin }) {
@@ -2700,6 +2806,7 @@
         `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent((fromStopJp || fromStopName) + ' 湯沢 バス停')}`);
     const boardingTitle = I18N.ui.boardingAt[currentLang] || I18N.ui.boardingAt.en;
     const stopMapLabel = I18N.ui.stopMap[currentLang] || I18N.ui.stopMap.en;
+    const stationMapBtnLabel = I18N.ui.stationMapBtn[currentLang] || I18N.ui.stationMapBtn.en;
 
     heroContainer.innerHTML = `
       <div class="hero-grid">
@@ -2738,7 +2845,10 @@
             ${showJpSub ? `<div class="hero-stop-jp">${fromStopJp}</div>` : ''}
           </div>
           ${bayText ? `<div class="hero-bay-row"><span class="hero-bay-badge">🚏 ${bayText}</span></div>` : ''}
-          <a class="hero-map-btn" href="${mapUrl}" target="_blank" rel="noopener">📍 ${stopMapLabel}</a>
+          <div>
+            <a class="hero-map-btn" href="${mapUrl}" target="_blank" rel="noopener">📍 ${stopMapLabel}</a>
+            <button type="button" class="hero-map-btn secondary" onclick="openStationMap()">${stationMapBtnLabel}</button>
+          </div>
         </div>
       </div>
     `;
@@ -3125,6 +3235,21 @@
   setInterval(() => {
     if (cache[currentMode].loaded) renderTimetable();
   }, 30000);
+
+  // === Official Winter Bus Stop Map Modal ===
+  const stationMapDialog = document.getElementById('stationMapDialog');
+  window.openStationMap = function() {
+    if (stationMapDialog && typeof stationMapDialog.showModal === 'function') {
+      stationMapDialog.showModal();
+    }
+  };
+  const btnCloseStationMap = document.getElementById('btnCloseStationMap');
+  if (btnCloseStationMap && stationMapDialog) {
+    btnCloseStationMap.addEventListener('click', () => stationMapDialog.close());
+    stationMapDialog.addEventListener('click', (e) => {
+      if (e.target === stationMapDialog) stationMapDialog.close();
+    });
+  }
 
   // --- 5. INITIALIZATION ---
   if ('serviceWorker' in navigator) {
