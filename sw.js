@@ -1,4 +1,4 @@
-const CACHE_NAME = 'yuzawa-transit-v3.1.9';
+const CACHE_NAME = 'yuzawa-transit-v3.2.0';
 
 const STATIC_ASSETS = [
   './',
@@ -7,7 +7,8 @@ const STATIC_ASSETS = [
   './Winter_Transit_Stops.csv',
   './Winter_Transit_Schedule.csv',
   './Public_Transit_Stops.csv',
-  './Public_Transit_Schedule.csv'
+  './Public_Transit_Schedule.csv',
+  './yuzawa_bus_stop_map_2026-27.webp'
 ];
 
 // How long to wait for the network before falling back to the cached copy.
